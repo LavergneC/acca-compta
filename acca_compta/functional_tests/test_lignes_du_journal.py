@@ -10,7 +10,7 @@ from acca_compta.journal_comptable.tests.factories import create_ligne
 from acca_compta.journal_comptable.tests.factories import create_sous_categorie
 
 
-class TestLignesDuJournal(FunctionalTest):
+class LignesDuJournal(FunctionalTest):
     def setUp(self) -> None:
         super().setUp()
         self.login()

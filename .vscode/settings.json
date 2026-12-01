@@ -3,13 +3,15 @@
     "cSpell.words": [
         "acca",
         "ACCA",
+        "autouse",
         "categorie",
         "depense",
         "depenses",
         "getfixturevalue"
     ],
     "python.testing.pytestArgs": [
-        "acca_compta"
+        "acca_compta",
+        "--ignore=acca_compta/functional_tests"
     ],
     "python.testing.unittestEnabled": false,
     "python.testing.pytestEnabled": true

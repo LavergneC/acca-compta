@@ -101,6 +101,7 @@ THIRD_PARTY_APPS = [
 LOCAL_APPS = [
     "acca_compta.users",
     "acca_compta.journal_comptable",
+    "acca_compta.achats_ventes",
     # Your stuff: custom apps go here
     "django_htmx",
 ]

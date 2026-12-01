@@ -82,7 +82,7 @@ class FunctionalTest(StaticLiveServerTestCase):
     @wait
     def wait_for_page(self, page_title: str) -> None:
         assert page_title in self.browser.title, (
-            f"{self.browser.title} is not {page_title}"
+            f"'{self.browser.title}' is not '{page_title}'"
         )
 
     @wait

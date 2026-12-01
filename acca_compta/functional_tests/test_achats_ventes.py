@@ -9,7 +9,7 @@ def float_euro(value: float) -> str:
     return f"{value} €".replace(".", ",")
 
 
-class TestAchatVentes(FunctionalTest):
+class AchatVentes(FunctionalTest):
     def setUp(self) -> None:
         super().setUp()
         self.login()
@@ -112,7 +112,7 @@ class TestAchatVentes(FunctionalTest):
         )
         assert (
             categorie_2.find_element(By.ID, "id_text").text
-            == self.sous_categorie_sanglier.categorie.nom
+            == self.sous_categorie_livret_a.categorie.nom
         )
         assert (
             categorie_2.find_element(By.ID, "id_value").text

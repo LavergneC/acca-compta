@@ -24,6 +24,10 @@ urlpatterns = [
         "journal_comptable/",
         include("acca_compta.journal_comptable.urls", namespace="journal_comptable"),
     ),
+    path(
+        "achats_ventes/",
+        include("acca_compta.achats_ventes.urls", namespace="achats_ventes"),
+    ),
     path("accounts/", include("allauth.urls")),
     # Your stuff: custom urls includes go here
     # ...
