@@ -4,6 +4,8 @@
         "acca",
         "ACCA",
         "categorie",
+        "depense",
+        "depenses",
         "getfixturevalue"
     ],
     "python.testing.pytestArgs": [
