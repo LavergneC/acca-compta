@@ -52,6 +52,33 @@
 }
 /* Base table */
 
+.achats-ventes-table {
+  max-width: 800px;
+  margin-inline: auto;
+  border: 1px solid #c8d8c8;
+  margin: 3rem auto 0;
+}
+
+.achats-ventes-table [id^="id_value"],
+.achats-ventes-table th:last-child {
+  text-align: right;
+}
+
+.achats-ventes-table tr.sous-categorie td:first-child {
+  padding-left: 55px;
+}
+
+.achats-ventes-table tbody tr.categorie {
+  background-color: #03b3001c;
+}
+
+.achats-ventes-table tbody tr.sous-categorie {
+  background-color: white;
+}
+
+.achats-ventes-table tbody td {
+  border-bottom: 1px solid #c8d8c8;
+}
 
 /* ========== Stylized rond icon button ========== */
 .btn-circle {

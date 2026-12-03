@@ -6,7 +6,7 @@ from acca_compta.journal_comptable.tests.factories import create_sous_categorie
 
 
 def float_euro(value: float) -> str:
-    return f"{value} €".replace(".", ",")
+    return f"{value:.2f} €".replace(".", ",")
 
 
 class AchatVentes(FunctionalTest):
@@ -60,7 +60,8 @@ class AchatVentes(FunctionalTest):
         # Recettes
         recettes = self.browser.find_element(By.ID, "id_recettes")
         assert (
-            recettes.find_element(By.ID, "id_value").text == expected_lignes["Recettes"]
+            recettes.find_element(By.ID, "id_value_recette").text
+            == expected_lignes["Recettes"]
         )
 
         # Recettes / Grand gibier
@@ -69,11 +70,11 @@ class AchatVentes(FunctionalTest):
             f"id_recette_categorie_{self.sous_categorie_chevreuil.categorie.pk}",
         )
         assert (
-            categorie_1.find_element(By.ID, "id_text").text
+            categorie_1.find_element(By.ID, "id_text_recette_2").text
             == self.sous_categorie_chevreuil.categorie.nom
         )
         assert (
-            categorie_1.find_element(By.ID, "id_value").text
+            categorie_1.find_element(By.ID, "id_value_recette_2").text
             == expected_lignes["Grand gibier"]
         )
 
@@ -83,11 +84,11 @@ class AchatVentes(FunctionalTest):
             f"id_recette_sous_categorie_{self.sous_categorie_chevreuil.pk}",
         )
         assert (
-            sous_categorie_1.find_element(By.ID, "id_text").text
+            sous_categorie_1.find_element(By.ID, "id_text_s_recette_1").text
             == self.sous_categorie_chevreuil.nom
         )
         assert (
-            sous_categorie_1.find_element(By.ID, "id_value").text
+            sous_categorie_1.find_element(By.ID, "id_value_s_recette_1").text
             == expected_lignes["Chevreuil"]
         )
 
@@ -97,11 +98,11 @@ class AchatVentes(FunctionalTest):
             f"id_recette_sous_categorie_{self.sous_categorie_sanglier.pk}",
         )
         assert (
-            sous_categorie_2.find_element(By.ID, "id_text").text
+            sous_categorie_2.find_element(By.ID, "id_text_s_recette_2").text
             == self.sous_categorie_sanglier.nom
         )
         assert (
-            sous_categorie_2.find_element(By.ID, "id_value").text
+            sous_categorie_2.find_element(By.ID, "id_value_s_recette_2").text
             == expected_lignes["Sanglier"]
         )
 
@@ -111,18 +112,19 @@ class AchatVentes(FunctionalTest):
             f"id_recette_categorie_{self.sous_categorie_livret_a.categorie.pk}",
         )
         assert (
-            categorie_2.find_element(By.ID, "id_text").text
+            categorie_2.find_element(By.ID, "id_text_recette_1").text
             == self.sous_categorie_livret_a.categorie.nom
         )
         assert (
-            categorie_2.find_element(By.ID, "id_value").text
+            categorie_2.find_element(By.ID, "id_value_recette_1").text
             == expected_lignes["Intérêts - Livret A"]
         )
 
         # Dépenses
         depenses = self.browser.find_element(By.ID, "id_depenses")
         assert (
-            depenses.find_element(By.ID, "id_value").text == expected_lignes["Dépenses"]
+            depenses.find_element(By.ID, "id_value_depenses").text
+            == expected_lignes["Dépenses"]
         )
 
         # Dépenses / Grand gibier - Chevreuil
@@ -131,10 +133,10 @@ class AchatVentes(FunctionalTest):
             f"id_depense_categorie_{self.sous_categorie_chevreuil.categorie.pk}",
         )
         assert (
-            categorie_2_bis.find_element(By.ID, "id_text").text
+            categorie_2_bis.find_element(By.ID, "id_text_depense_1").text
             == self.sous_categorie_chevreuil.categorie.nom
         )
         assert (
-            categorie_2_bis.find_element(By.ID, "id_value").text
+            categorie_2_bis.find_element(By.ID, "id_value_depense_1").text
             == expected_lignes["Grand gibier - Chevreuil"]
         )

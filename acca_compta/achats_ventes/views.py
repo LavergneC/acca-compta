@@ -3,6 +3,9 @@ from typing import TYPE_CHECKING
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
+from acca_compta.journal_comptable.models import Categorie
+from acca_compta.journal_comptable.models import Ligne
+
 if TYPE_CHECKING:
     from django.http import HttpResponse
 
@@ -12,4 +15,14 @@ def consulter_achats_ventes(request) -> HttpResponse:
     return render(
         request=request,
         template_name="achats_ventes/consulter.html",
+        context={
+            "recettes": {
+                "total": Ligne.objects.total_recette(),
+                "categories": Categorie.objects.categories_avec_recettes_annotated(),
+            },
+            "depenses": {
+                "total": Ligne.objects.total_depenses(),
+                "categories": Categorie.objects.categories_avec_depenses_annotated(),
+            },
+        },
     )

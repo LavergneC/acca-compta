@@ -1,15 +1,20 @@
 from django.db import models
 
+from acca_compta.journal_comptable.managers import CategorieManager
+from acca_compta.journal_comptable.managers import LigneManager
+
 
 class Categorie(models.Model):
     nom = models.CharField(unique=True)
+
+    objects = CategorieManager()
 
     def __str__(self) -> str:
         return self.nom
 
 
 class SousCategorie(models.Model):
-    nom = models.CharField(unique=True)
+    nom = models.CharField()
     categorie = models.ForeignKey(
         "journal_comptable.Categorie",
         on_delete=models.CASCADE,
@@ -26,7 +31,9 @@ class Ligne(models.Model):
         "journal_comptable.SousCategorie",
         on_delete=models.CASCADE,
     )
-    montant = models.FloatField()
+    montant = models.DecimalField(decimal_places=2, max_digits=9)
+
+    objects = LigneManager()
 
     def __str__(self) -> str:
         return (

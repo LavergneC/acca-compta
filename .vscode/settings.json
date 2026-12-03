@@ -7,7 +7,8 @@
         "categorie",
         "depense",
         "depenses",
-        "getfixturevalue"
+        "getfixturevalue",
+        "souscategorie"
     ],
     "python.testing.pytestArgs": [
         "acca_compta",

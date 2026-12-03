@@ -1,9 +1,16 @@
 from http import HTTPStatus
+from typing import TYPE_CHECKING
 
 import pytest
 from django.urls import reverse
 
+from acca_compta.journal_comptable.models import Categorie
+from acca_compta.journal_comptable.tests.factories import create_ligne
+from acca_compta.journal_comptable.tests.factories import create_sous_categorie
 from acca_compta.users.models import User
+
+if TYPE_CHECKING:
+    from acca_compta.journal_comptable.models import Ligne
 
 pytestmark = pytest.mark.django_db
 
@@ -19,6 +26,39 @@ class TestConsulterAchatVentes:
             return
         client.force_login(User.objects.create_user("acca_bordeaux"))
 
+    @pytest.fixture
+    def lignes_sommes(self) -> list[Ligne]:
+        return [
+            create_ligne(
+                sous_categorie=create_sous_categorie(
+                    categorie="Ma catégorie",
+                    nom="AA",
+                ),
+                montant=10,
+            ),
+            create_ligne(
+                sous_categorie=create_sous_categorie(
+                    categorie="Ma catégorie",
+                    nom="AA",
+                ),
+                montant=10,
+            ),
+            create_ligne(
+                sous_categorie=create_sous_categorie(
+                    categorie="Ma catégorie",
+                    nom="AA",
+                ),
+                montant=-100,
+            ),
+            create_ligne(
+                sous_categorie=create_sous_categorie(
+                    categorie="Ma catégorie",
+                    nom="BB",
+                ),
+                montant=-100,
+            ),
+        ]
+
     def test_access_consulter_achats_ventes(self, client, url: str):
         response = client.get(url)
         assert response.status_code == HTTPStatus.OK
@@ -32,3 +72,158 @@ class TestConsulterAchatVentes:
     def test_not_logged_user_cant_access(self, client, url: str):
         response = client.get(url)
         assert response.status_code == HTTPStatus.FOUND
+
+    def test_recettes_dans_le_contexte(
+        self,
+        client,
+        url: str,
+        lignes_sommes: list[Ligne],
+    ):
+        create_sous_categorie(categorie="Sans", nom="Ligne")
+        context = client.get(url).context
+
+        assert "recettes" in context
+
+        recettes = context["recettes"]
+        assert "total" in recettes
+        assert recettes["total"] == 20  # noqa: PLR2004
+
+        assert "categories" in recettes
+        assert list(recettes["categories"]) == [
+            Categorie.objects.get(nom="Ma catégorie"),
+        ]
+
+    def test_depenses_dans_le_contexte(
+        self,
+        client,
+        url: str,
+        lignes_sommes: list[Ligne],
+    ):
+        create_sous_categorie(categorie="Sans", nom="Ligne")
+        context = client.get(url).context
+
+        assert "depenses" in context
+
+        depenses = context["depenses"]
+        assert "total" in depenses
+        assert depenses["total"] == -200  # noqa: PLR2004
+
+        assert "categories" in depenses
+        assert list(depenses["categories"]) == [
+            Categorie.objects.get(nom="Ma catégorie"),
+        ]
+
+    def test_affiche_les_sommes_des_recettes_et_depenses(
+        self,
+        client,
+        url: str,
+        lignes_sommes: list[Ligne],
+    ):
+        response = client.get(url).content.decode("utf-8")
+
+        assert ">20.00 €" in response
+        assert ">-200.00 €" in response
+
+    def test_affiche_les_sommes_des_categorie_des_recettes_et_depenses(
+        self,
+        client,
+        url: str,
+    ):
+        create_ligne(
+            sous_categorie=create_sous_categorie(categorie="Ma catégorie", nom="AA"),
+            montant=15,
+        )
+        create_ligne(
+            sous_categorie=create_sous_categorie(categorie="Ma catégorie", nom="AB"),
+            montant=15,
+        )
+        create_ligne(
+            sous_categorie=create_sous_categorie(categorie="Categorie B", nom="BA"),
+            montant=-50,
+        )
+        create_ligne(
+            sous_categorie=create_sous_categorie(categorie="Categorie B", nom="BB"),
+            montant=-50,
+        )
+        create_ligne(
+            sous_categorie=create_sous_categorie(categorie="Categorie C", nom="CA"),
+            montant=1000,
+        )
+        create_ligne(
+            sous_categorie=create_sous_categorie(categorie="Categorie C", nom="CB"),
+            montant=-1000,
+        )
+
+        response = client.get(url).content.decode("utf-8")
+        assert "Ma catégorie" in response
+        assert "Categorie B" in response
+        assert "Categorie C" in response
+
+        categorie1 = Categorie.objects.get(nom="Ma catégorie")
+        categorie2 = Categorie.objects.get(nom="Categorie B")
+        categorie3 = Categorie.objects.get(nom="Categorie C")
+
+        # id x2 de la catégorie
+        assert f"id_recette_categorie_{categorie1.pk}" in response
+        assert f"id_recette_categorie_{categorie3.pk}" in response
+        assert f"id_depense_categorie_{categorie2.pk}" in response
+        assert f"id_depense_categorie_{categorie3.pk}" in response
+
+        assert ">30.00 €" in response  # Ma catégorie
+        assert ">-100.00 €" in response  # Categorie B
+        assert ">-1000.00 €" in response  # Categorie C
+        assert ">1000.00 €" in response  # Categorie C
+
+    def test_affiche_les_sommes_des_sous_categorie_des_recettes(
+        self,
+        client,
+        url: str,
+    ):
+        sous_categorie = create_sous_categorie(
+            categorie="Ma catégorie",
+            nom="Ma sous catégorie",
+        )
+        autre_sous_categorie = create_sous_categorie(
+            categorie="Ma catégorie",
+            nom="Une autre sous categorie",
+        )
+
+        create_ligne(sous_categorie=sous_categorie, montant=15)
+        create_ligne(sous_categorie=sous_categorie, montant=15)
+        create_ligne(sous_categorie=autre_sous_categorie, montant=100)
+
+        response = client.get(url).content.decode("utf-8")
+
+        assert f"id_recette_sous_categorie_{sous_categorie.pk}" in response
+        assert f"id_recette_sous_categorie_{autre_sous_categorie.pk}" in response
+        assert "Ma sous catégorie" in response
+        assert "Une autre sous categorie" in response
+        assert ">30.00 €" in response
+        assert ">100.00 €" in response
+
+    def test_affiche_les_sommes_des_sous_categorie_des_depenses(
+        self,
+        client,
+        url: str,
+    ):
+        sous_categorie = create_sous_categorie(
+            categorie="Ma catégorie",
+            nom="Ma sous catégorie",
+        )
+        autre_sous_categorie = create_sous_categorie(
+            categorie="Ma catégorie",
+            nom="Une autre sous categorie",
+        )
+
+        create_ligne(sous_categorie=sous_categorie, montant=-15)
+        create_ligne(sous_categorie=sous_categorie, montant=-15)
+        create_ligne(sous_categorie=autre_sous_categorie, montant=-100)
+
+        response = client.get(url).content.decode("utf-8")
+
+        assert f"id_depense_sous_categorie_{sous_categorie.pk}" in response
+        assert f"id_depense_sous_categorie_{autre_sous_categorie.pk}" in response
+        assert "Ma sous catégorie" in response
+        assert "Une autre sous categorie" in response
+        assert ">-30.00 €" in response
+        assert ">-100.00 €" in response

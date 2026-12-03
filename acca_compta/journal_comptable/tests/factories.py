@@ -10,11 +10,18 @@ def create_categorie(nom: str) -> Categorie:
     return Categorie.objects.get_or_create(nom=nom)[0]
 
 
-def create_sous_categorie(categorie: Categorie | str, nom: str) -> SousCategorie:
+def create_sous_categorie(
+    categorie: Categorie | str | None = None,
+    nom: str | None = None,
+) -> SousCategorie:
+    if categorie is None:
+        categorie = "Cat"
+    if nom is None:
+        nom = "ss-cat"
     if isinstance(categorie, str):
         categorie, _ = Categorie.objects.get_or_create(nom=categorie)
 
-    return SousCategorie.objects.create(categorie=categorie, nom=nom)
+    return SousCategorie.objects.get_or_create(categorie=categorie, nom=nom)[0]
 
 
 def create_compte(nom: str) -> Compte:

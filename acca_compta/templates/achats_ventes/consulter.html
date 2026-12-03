@@ -5,3 +5,50 @@
 {% block title %}
   Achats et Ventes
 {% endblock title %}
+{% block content %}
+  <h1 class="h1">Achats et Ventes</h1>
+  <table class="acca_table achats-ventes-table">
+    <tbody id="id_recettes">
+      <tr class="total">
+        <th>Recettes</th>
+        <th id="id_value_recette">{{ recettes.total|floatformat:2 }} €</th>
+      </tr>
+      {% for categorie in recettes.categories %}
+        <tr id="id_recette_categorie_{{ categorie.pk }}" class="categorie">
+          <td id="id_text_recette_{{ forloop.counter }}"><b>{{ categorie.nom }}</b></td>
+          <td id="id_value_recette_{{ forloop.counter }}"><b>{{ categorie.total|floatformat:2 }} €</b></td>
+        </tr>
+        {% for sous_categorie in categorie.souscategorie_set.all %}
+          {% if sous_categorie.total %}
+            <tr id="id_recette_sous_categorie_{{ sous_categorie.pk }}"
+                class="sous-categorie">
+              <td id="id_text_s_recette_{{ forloop.counter }}"><i>{{ sous_categorie.nom }}</i></td>
+              <td id="id_value_s_recette_{{ forloop.counter }}"><i>{{ sous_categorie.total|floatformat:2 }} €</i></td>
+            </tr>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </tbody>
+    <tbody id="id_depenses">
+      <tr class="total">
+        <th>Dépenses</th>
+        <th id="id_value_depenses">{{ depenses.total|floatformat:2 }} €</th>
+      </tr>
+      {% for categorie in depenses.categories %}
+        <tr id="id_depense_categorie_{{ categorie.pk }}" class="categorie">
+          <td id="id_text_depense_{{ forloop.counter }}"><b>{{ categorie.nom }}</b></td>
+          <td id="id_value_depense_{{ forloop.counter }}"><b>{{ categorie.total|floatformat:2 }} €</b></td>
+        </tr>
+        {% for sous_categorie in categorie.souscategorie_set.all %}
+          {% if sous_categorie.total %}
+            <tr id="id_depense_sous_categorie_{{ sous_categorie.pk }}"
+                class="sous-categorie">
+              <td id="id_text_s_depense_{{ forloop.counter }}"><i>{{ sous_categorie.nom }}</i></td>
+              <td id="id_value_s_depense_{{ forloop.counter }}"><i>{{ sous_categorie.total|floatformat:2 }} €</i></td>
+            </tr>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock content %}

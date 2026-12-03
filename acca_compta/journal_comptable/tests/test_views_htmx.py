@@ -1,4 +1,5 @@
 import datetime as dt
+from decimal import Decimal
 from http import HTTPStatus
 
 import pytest
@@ -221,7 +222,7 @@ class TestSubmitNouvelleLigne:
         assert new_ligne.date == dt.date(year=2026, month=11, day=17)
         assert new_ligne.compte.pk == data["compte"]
         assert new_ligne.sous_categorie.pk == data["sous_categorie"]
-        assert new_ligne.montant == float(data["montant"])
+        assert new_ligne.montant == Decimal(data["montant"])
 
     def test_post_redirect_to_text_htmx_view_on_success_with_message(
         self,
