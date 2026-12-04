@@ -19,4 +19,4 @@ COPY locale locale/
 # Copy the application code
 COPY acca_compta acca_compta/
 
-CMD ["sh", "-c", "./deployment/run_compta.sh"]
+CMD ["sh", "-c", "./deployment/run_acca-compta.sh"]
