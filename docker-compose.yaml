@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: postgres_container
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+
+  acca-compta:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: acca-compta_container
+    env_file: .env
+    depends_on:
+      - postgres
+
+  nginx:
+    image: nginx:latest
+    restart: unless-stopped
+    container_name: nginx_container
+    ports:
+      - '80:80'
+      - '443:443'
+
+    environment:
+      DOMAIN: ${HOST}
+
+    volumes:
+      - ./deployment/nginx.conf.template:/etc/nginx/conf.d/nginx.conf.template
+      - ./deployment/run_nginx.sh:/src/scripts/run_nginx.sh
+      - /etc/letsencrypt/live/${HOST}/fullchain.pem:/etc/nginx/ssl/fullchain.pem
+      - /etc/letsencrypt/live/${HOST}/privkey.pem:/etc/nginx/ssl/privkey.pem
+
+    command: ./src/scripts/run_nginx.sh
+
+    depends_on:
+      - acca-compta
+
+volumes:
+  postgres_data:
