@@ -106,3 +106,41 @@
   margin-left: 20px;
 }
 /* Stylized rond icon button */
+
+.sidebar {
+  width: 250px;
+  min-height: 100vh;
+  flex-shrink: 0;
+}
+
+.sidebar .nav-link {
+  color: #495057;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid transparent;
+  border-radius: 0;
+}
+
+.sidebar .nav-link:hover {
+  color: #166a15;
+  background-color: #f3f8f3;
+}
+
+.sidebar .nav-link.active {
+  color: #166a15;
+  background-color: #fff;
+  border-left-color: #166a15;
+  font-weight: 600;
+}
+.sidebar .nav-link.logout-link {
+  color: #ffffff;
+  background-color: #8b0000;
+}
+
+.sidebar .nav-link.logout-link:hover {
+  color: #bb2d3b;
+}
+
+.sidebar .nav-link.login-link {
+  color: #ffffff;
+  background-color: #006809;
+}

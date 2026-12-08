@@ -48,49 +48,48 @@
   </head>
   <body class="{% block bodyclass %}{% endblock bodyclass %}">
     {% block body %}
-      <div class="mb-1">
-        <nav class="navbar navbar-expand-md navbar-light bg-light">
-          <div class="container-fluid">
-            <button class="navbar-toggler navbar-toggler-right"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#navbarSupportedContent"
-                    aria-controls="navbarSupportedContent"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation">
-              <span class="navbar-toggler-icon"></span>
-            </button>
-            <a class="navbar-brand" href="{% url 'home' %}">acca-compta</a>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
-              <ul class="navbar-nav mr-auto">
-                {% if request.user.is_authenticated %}
-                  <li class="nav-item">
-                    <a class="nav-link" href="{% url 'journal_comptable:consulter' %}">Journal Comptable</a>
-                  </li>
-                  <li class="nav-item">
-                    <a class="nav-link" href="{% url 'achats_ventes:consulter' %}">Achats et Ventes</a>
-                  </li>
-                  <li class="nav-item">
-                    {# URL provided by django-allauth/account/urls.py #}
-                    <a class="nav-link" href="{% url 'account_logout' %}">{% translate "Sign Out" %}</a>
-                  </li>
-                {% else %}
-                  <li class="nav-item">
-                    {# URL provided by django-allauth/account/urls.py #}
-                    <a id="log-in-link" class="nav-link" href="{% url 'account_login' %}">{% translate "Sign In" %}</a>
-                  </li>
-                {% endif %}
-              </ul>
-            </div>
-          </div>
+      <div class="d-md-flex">
+        <nav class="bg-light p-3 px-0 sidebar d-flex flex-column min-vh-100">
+          <button class="navbar-toggler navbar-toggler-right"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#navbarSupportedContent"
+                  aria-controls="navbarSupportedContent"
+                  aria-expanded="false"
+                  aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <a class="navbar-brand d-block fs-4 ms-3 fw-bold text-dark mb-4"
+             href="{% url 'home' %}">ACCA Comptabilité</a>
+          <ul class="nav flex-column flex-grow-1">
+            {% if request.user.is_authenticated %}
+              <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.namespace == 'journal_comptable' %}active{% endif %}"
+                   href="{% url 'journal_comptable:consulter' %}">Journal Comptable</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.namespace == 'achats_ventes' %}active{% endif %}"
+                   href="{% url 'achats_ventes:consulter' %}">Achats et Ventes</a>
+              </li>
+              <li class="nav-item mt-auto">
+                <a class="nav-link logout-link fw-bold"
+                   href="{% url 'account_logout' %}">{% translate "Sign Out" %}</a>
+              </li>
+            {% else %}
+              <li class="nav-item mt-auto">
+                {# URL provided by django-allauth/account/urls.py #}
+                <a class="nav-link login-link fw-bold" href="{% url 'account_login' %}">{% translate "Sign In" %}</a>
+              </li>
+            {% endif %}
+          </ul>
         </nav>
-      </div>
-      <div class="container">
-        {% include "toasts.html" %}
-        {% block main %}
-          {% block content %}
-          {% endblock content %}
-        {% endblock main %}
+        <div class="container flex-grow-1 p-3">
+          {% include "toasts.html" %}
+          {% block main %}
+            {% block content %}
+            {% endblock content %}
+          {% endblock main %}
+        </div>
       </div>
     {% endblock body %}
     <!-- /container -->
