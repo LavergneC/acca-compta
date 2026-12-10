@@ -15,7 +15,7 @@ pytestmark = pytest.mark.django_db
 class TestConsulterJournalView:
     @pytest.fixture
     def url(self) -> str:
-        return reverse("journal_comptable:consulter")
+        return reverse("journal_comptable:consulter", kwargs={"annee": 2026})
 
     @pytest.fixture
     def lignes(self) -> list[Ligne]:
@@ -99,3 +99,10 @@ class TestConsulterJournalView:
 
         assert ">+123.00 €" in response.content.decode("utf-8")
         assert ">-456.00 €" in response.content.decode("utf-8")
+
+    def test_affichage_des_linges_pour_lannee_selectionnee(
+        self,
+        client,
+        url: str,
+    ):
+        raise AssertionError

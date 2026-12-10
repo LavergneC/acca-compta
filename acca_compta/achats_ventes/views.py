@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 
 @login_required
-def consulter_achats_ventes(request) -> HttpResponse:
+def consulter_achats_ventes(request, annee: int) -> HttpResponse:
     return render(
         request=request,
         template_name="achats_ventes/consulter.html",

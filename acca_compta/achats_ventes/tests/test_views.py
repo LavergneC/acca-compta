@@ -18,7 +18,7 @@ pytestmark = pytest.mark.django_db
 class TestConsulterAchatVentes:
     @pytest.fixture
     def url(self) -> str:
-        return reverse("achats_ventes:consulter")
+        return reverse("achats_ventes:consulter", kwargs={"annee": 2026})
 
     @pytest.fixture(autouse=True)
     def login(self, client, request) -> None:

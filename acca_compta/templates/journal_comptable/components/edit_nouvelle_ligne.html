@@ -6,7 +6,7 @@
   <td>{{ form.date | as_crispy_field }}</td>
   <td>{{ form.compte | as_crispy_field }}</td>
   <td>
-    <div hx-post="{% url 'journal_comptable:submit_half_nouvelle_ligne' %}"
+    <div hx-post="{% url 'journal_comptable:submit_half_nouvelle_ligne' annee=request.resolver_match.kwargs.annee %}"
          hx-trigger="change"
          hx-include="closest tr"
          hx-target="closest tr"
@@ -17,7 +17,7 @@
   <td class="center-align">
     <a id="id_form-cancel-button"
        class="btn-circle"
-       hx-get="{% url 'journal_comptable:cancel_edit_nouvelle_ligne' %}"
+       hx-get="{% url 'journal_comptable:cancel_edit_nouvelle_ligne' annee=request.resolver_match.kwargs.annee %}"
        hx-target="closest tr"
        hx-swap="outerHTML"
        title="Annuler">
@@ -25,7 +25,7 @@
     </a>
     <a id="id_form-submit-button"
        class="btn-circle"
-       hx-post="{% url 'journal_comptable:submit_nouvelle_ligne' %}"
+       hx-post="{% url 'journal_comptable:submit_nouvelle_ligne' annee=request.resolver_match.kwargs.annee %}"
        hx-include="closest tr"
        hx-target="closest tr"
        hx-swap="outerHTML"

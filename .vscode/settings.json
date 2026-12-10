@@ -3,6 +3,7 @@
     "cSpell.words": [
         "acca",
         "ACCA",
+        "annee",
         "autouse",
         "categorie",
         "depense",
@@ -12,6 +13,7 @@
     ],
     "python.testing.pytestArgs": [
         "acca_compta",
+        "",
         "--ignore=acca_compta/functional_tests"
     ],
     "python.testing.unittestEnabled": false,

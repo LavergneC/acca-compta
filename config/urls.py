@@ -9,23 +9,21 @@ from drf_spectacular.views import SpectacularAPIView
 from drf_spectacular.views import SpectacularSwaggerView
 from rest_framework.authtoken.views import obtain_auth_token
 
+from config.views import homepage
+
 urlpatterns = [
-    path("", TemplateView.as_view(template_name="pages/home.html"), name="home"),
-    path(
-        "about/",
-        TemplateView.as_view(template_name="pages/about.html"),
-        name="about",
-    ),
+    path("", view=homepage, name="home"),
+    path("<int:annee>", view=TemplateView.as_view(template_name="pages/home.html")),
     # Django Admin, use {% url 'admin:index' %}
     path(settings.ADMIN_URL, admin.site.urls),
     # User management
     path("users/", include("acca_compta.users.urls", namespace="users")),
     path(
-        "journal_comptable/",
+        "<int:annee>/journal_comptable/",
         include("acca_compta.journal_comptable.urls", namespace="journal_comptable"),
     ),
     path(
-        "achats_ventes/",
+        "<int:annee>/achats_ventes/",
         include("acca_compta.achats_ventes.urls", namespace="achats_ventes"),
     ),
     path("accounts/", include("allauth.urls")),

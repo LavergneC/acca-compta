@@ -11,7 +11,7 @@
     <button id="id_ajouter-ligne-button"
             type="button"
             class="btn btn-success"
-            hx-get="{% url 'journal_comptable:edit_nouvelle_ligne' %}"
+            hx-get="{% url 'journal_comptable:edit_nouvelle_ligne' annee=request.resolver_match.kwargs.annee %}"
             hx-target="#id_lignes"
             hx-swap="afterbegin">
       <i class="fa fa-plus" aria-hidden="true"></i>

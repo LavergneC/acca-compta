@@ -1,6 +1,8 @@
 import datetime as dt
 
+import pytest
 from functional_tests.base import FunctionalTest
+from selenium.common.exceptions import NoSuchElementException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.select import Select
 
@@ -15,17 +17,23 @@ class LignesDuJournal(FunctionalTest):
         super().setUp()
         self.login()
 
-        create_ligne(
-            date=dt.date(year=2025, month=7, day=4),
+        self.ligne1 = create_ligne(
+            date=dt.date(year=2026, month=7, day=4),
             compte=create_compte(nom="Banque"),
             sous_categorie=create_sous_categorie("Grand gibier", "chevreuil"),
             montant=-258.54,
         )
-        create_ligne(
-            date=dt.date(year=2025, month=7, day=1),
+        self.ligne2 = create_ligne(
+            date=dt.date(year=2026, month=7, day=1),
             compte=create_compte(nom="Livret A"),
             sous_categorie=create_sous_categorie("Intérêts", "Livret A"),
             montant=260.00,
+        )
+        self.ligne3 = create_ligne(
+            date=dt.date(year=2026, month=4, day=1),
+            compte=create_compte(nom="Autre"),
+            sous_categorie=create_sous_categorie("Tasse", "Chiba"),
+            montant=12.00,
         )
         create_sous_categorie(categorie="Frais généraux", nom="Papeterie")
         create_compte("Caisse")
@@ -40,22 +48,41 @@ class LignesDuJournal(FunctionalTest):
         self.wait_for_page("Journal comptable")
 
         # Les informations de la BDD sont correctement affichées
-        ligne1 = self.browser.find_element(By.ID, "id_ligne_1")
-        assert ligne1.find_element(By.ID, "id_date_1").text == "04/07/2025"
-        assert ligne1.find_element(By.ID, "id_compte_1").text == "Banque"
+        pk1 = self.ligne1.pk
+        ligne1 = self.browser.find_element(By.ID, f"id_ligne_{pk1}")
+        assert ligne1.find_element(By.ID, f"id_date_{pk1}").text == "04/07/2026"
+        assert ligne1.find_element(By.ID, f"id_compte_{pk1}").text == "Banque"
         assert (
-            ligne1.find_element(By.ID, "id_categorie_1").text
+            ligne1.find_element(By.ID, f"id_categorie_{pk1}").text
             == "Grand gibier - chevreuil"
         )
-        assert ligne1.find_element(By.ID, "id_montant_1").text == "-258,54 €"
+        assert ligne1.find_element(By.ID, f"id_montant_{pk1}").text == "-258,54 €"
 
-        ligne2 = self.browser.find_element(By.ID, "id_ligne_2")
-        assert ligne2.find_element(By.ID, "id_date_2").text == "01/07/2025"
-        assert ligne2.find_element(By.ID, "id_compte_2").text == "Livret A"
+        pk2 = self.ligne2.pk
+        ligne2 = self.browser.find_element(By.ID, f"id_ligne_{pk2}")
+        assert ligne2.find_element(By.ID, f"id_date_{pk2}").text == "01/07/2026"
+        assert ligne2.find_element(By.ID, f"id_compte_{pk2}").text == "Livret A"
         assert (
-            ligne2.find_element(By.ID, "id_categorie_2").text == "Intérêts - Livret A"
+            ligne2.find_element(By.ID, f"id_categorie_{pk2}").text
+            == "Intérêts - Livret A"
         )
-        assert ligne2.find_element(By.ID, "id_montant_2").text == "+260,00 €"
+        assert ligne2.find_element(By.ID, f"id_montant_{pk2}").text == "+260,00 €"
+
+        pk3 = self.ligne3.pk
+        with pytest.raises(NoSuchElementException):
+            self.browser.find_element(By.ID, f"id_ligne_{pk3}")
+
+        annee_selection = Select(self.browser.find_element(By.ID, "id_annee_selection"))
+        annee_selection.select_by_visible_text("2025 - 2026")
+
+        ligne3 = self.browser.find_element(By.ID, f"id_ligne_{pk3}")
+        assert ligne3.find_element(By.ID, f"id_date_{pk3}").text == "01/04/2026"
+
+        with pytest.raises(NoSuchElementException):
+            self.browser.find_element(By.ID, f"id_ligne_{pk1}")
+
+        with pytest.raises(NoSuchElementException):
+            self.browser.find_element(By.ID, f"id_ligne_{pk2}")
 
     def test_ajouter_une_recette(self):
         # Depuis la page de garde

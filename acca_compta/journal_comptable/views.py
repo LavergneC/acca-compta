@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     from django.http import HttpResponse
 
 
-def consulter_journal(request) -> HttpResponse:
+def consulter_journal(request, annee: int) -> HttpResponse:
     lignes = Ligne.objects.all().order_by("date").reverse()
 
     return render(

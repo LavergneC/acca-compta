@@ -23,7 +23,7 @@ class TestEditNouvelleLigneView:
 
     @pytest.fixture
     def url(self):
-        return reverse("journal_comptable:edit_nouvelle_ligne")
+        return reverse("journal_comptable:edit_nouvelle_ligne", kwargs={"annee": 2026})
 
     def test_access_view_with_htmx_get(self, client: HtmxClient, url: str):
         response = client.htmx_get(url)
@@ -57,17 +57,21 @@ class TestEditNouvelleLigneView:
         client: HtmxClient,
     ):
         response = client.htmx_get(url)
-        assert (
-            f'hx-post="{reverse("journal_comptable:submit_nouvelle_ligne")}"'
-            in response.content.decode()
+        post_url = reverse(
+            "journal_comptable:submit_nouvelle_ligne",
+            kwargs={"annee": 2026},
         )
+        assert f'hx-post="{post_url}"' in response.content.decode()
 
     def test_cancel_button_return_blank_template(
         self,
         client: HtmxClient,
         url: str,
     ):
-        expected_url = reverse("journal_comptable:cancel_edit_nouvelle_ligne")
+        expected_url = reverse(
+            "journal_comptable:cancel_edit_nouvelle_ligne",
+            kwargs={"annee": 2026},
+        )
         response = client.htmx_get(url)
         assert f'hx-get="{expected_url}"' in response.content.decode()
 
@@ -78,7 +82,10 @@ class TestEditNouvelleLigneView:
     ):
         response = client.htmx_get(url)
 
-        expected_url = reverse("journal_comptable:submit_half_nouvelle_ligne")
+        expected_url = reverse(
+            "journal_comptable:submit_half_nouvelle_ligne",
+            kwargs={"annee": 2026},
+        )
         assert f'hx-post="{expected_url}"' in response.content.decode(), (
             f"Expected '{expected_url}' in response"
         )
@@ -91,7 +98,10 @@ class TestCancelEditNouvelleLigne:
 
     @pytest.fixture
     def url(self) -> str:
-        return reverse("journal_comptable:cancel_edit_nouvelle_ligne")
+        return reverse(
+            "journal_comptable:cancel_edit_nouvelle_ligne",
+            kwargs={"annee": 2026},
+        )
 
     def test_access_view_with_htmx_get(self, client: HtmxClient, url: str):
         response = client.htmx_get(url)
@@ -117,7 +127,10 @@ class TestHalfSubmitNouvelleLigne:
 
     @pytest.fixture
     def url(self) -> str:
-        return reverse("journal_comptable:submit_half_nouvelle_ligne")
+        return reverse(
+            "journal_comptable:submit_half_nouvelle_ligne",
+            kwargs={"annee": 2026},
+        )
 
     @pytest.fixture
     def half_data(self) -> dict:
@@ -175,7 +188,10 @@ class TestSubmitNouvelleLigne:
 
     @pytest.fixture
     def url(self) -> str:
-        return reverse("journal_comptable:submit_nouvelle_ligne")
+        return reverse(
+            "journal_comptable:submit_nouvelle_ligne",
+            kwargs={"annee": 2026},
+        )
 
     @pytest.fixture
     def data(self) -> dict:
@@ -207,7 +223,7 @@ class TestSubmitNouvelleLigne:
         response = client.htmx_get(url)
         assert response.status_code == HTTPStatus.METHOD_NOT_ALLOWED
 
-    def test_post_create_new_new_line_in_db(
+    def test_post_create_new_line_in_db(
         self,
         client: HtmxClient,
         url: str,
@@ -237,7 +253,7 @@ class TestSubmitNouvelleLigne:
 
         expected_url = reverse(
             "journal_comptable:text_ligne",
-            kwargs={"pk": Ligne.objects.first().pk},
+            kwargs={"pk": Ligne.objects.first().pk, "annee": 2026},
         )
         assert response.url == expected_url
 
@@ -275,7 +291,10 @@ class TestTextLigne:
             sous_categorie=create_sous_categorie("Gibier", "Escargot"),
             montant=-1,
         )
-        return reverse("journal_comptable:text_ligne", kwargs={"pk": self.ligne.pk})
+        return reverse(
+            "journal_comptable:text_ligne",
+            kwargs={"pk": self.ligne.pk, "annee": 2026},
+        )
 
     def test_access_view_with_htmx_get(self, client: HtmxClient, url: str):
         response = client.htmx_get(url)

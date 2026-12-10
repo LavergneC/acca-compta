@@ -13,7 +13,7 @@ from acca_compta.utils import require_htmx
 
 @require_GET
 @require_htmx
-def edit_nouvelle_ligne(request) -> HttpResponse:
+def edit_nouvelle_ligne(request, annee: int) -> HttpResponse:
     return render(
         request,
         template_name="journal_comptable/components/edit_nouvelle_ligne.html",
@@ -23,13 +23,13 @@ def edit_nouvelle_ligne(request) -> HttpResponse:
 
 @require_GET
 @require_htmx
-def cancel_edit_nouvelle_ligne(request) -> HttpResponse:
+def cancel_edit_nouvelle_ligne(request, annee: int) -> HttpResponse:
     return HttpResponse()
 
 
 @require_POST
 @require_htmx
-def submit_half_nouvelle_ligne(request) -> HttpResponse:
+def submit_half_nouvelle_ligne(request, annee: int) -> HttpResponse:
     form = NouvelleLigneForm(initial=request.POST.dict())
     return render(
         request,
@@ -40,7 +40,7 @@ def submit_half_nouvelle_ligne(request) -> HttpResponse:
 
 @require_POST
 @require_htmx
-def submit_nouvelle_ligne(request) -> HttpResponse:
+def submit_nouvelle_ligne(request, annee: int) -> HttpResponse:
     form = NouvelleLigneForm(data=request.POST)
     if form.is_valid() is False:
         return render(
@@ -52,12 +52,17 @@ def submit_nouvelle_ligne(request) -> HttpResponse:
     messages.success(request, "Ligne comptable ajoutée")
 
     ligne = form.save()
-    return redirect(reverse("journal_comptable:text_ligne", kwargs={"pk": ligne.pk}))
+    return redirect(
+        reverse(
+            "journal_comptable:text_ligne",
+            kwargs={"pk": ligne.pk, "annee": annee},
+        ),
+    )
 
 
 @require_GET
 @require_htmx
-def text_ligne(request, pk: int) -> HttpResponse:
+def text_ligne(request, annee: int, pk: int) -> HttpResponse:
     return render(
         request,
         template_name="journal_comptable/components/text_ligne.html",

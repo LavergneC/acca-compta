@@ -1,3 +1,7 @@
+import datetime as dt
+
+import pytest
+from selenium.common.exceptions import NoSuchElementException
 from selenium.webdriver.common.by import By
 
 from acca_compta.functional_tests.base import FunctionalTest
@@ -29,6 +33,13 @@ class AchatVentes(FunctionalTest):
 
         self.sous_categorie_livret_a = create_sous_categorie("Intérêts", "Livret A")
         create_ligne(sous_categorie=self.sous_categorie_livret_a, montant=260.00)
+
+        self.sous_categorie_masque = create_sous_categorie("Autre", "Année")
+        create_ligne(
+            sous_categorie=self.sous_categorie_masque,
+            date=dt.date(2026, 4, 29),
+            montant=789,
+        )
 
     def test_achats_ventes(self):
         # Tableau attendu :
@@ -119,6 +130,13 @@ class AchatVentes(FunctionalTest):
             categorie_2.find_element(By.ID, "id_value_recette_1").text
             == expected_lignes["Intérêts - Livret A"]
         )
+
+        # Recette masquée, autre année
+        with pytest.raises(NoSuchElementException):
+            self.browser.find_element(
+                By.ID,
+                f"id_recette_categorie_{self.sous_categorie_masque.categorie.pk}",
+            )
 
         # Dépenses
         depenses = self.browser.find_element(By.ID, "id_depenses")
