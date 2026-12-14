@@ -15,7 +15,7 @@ pytestmark = pytest.mark.django_db
 class TestConsulterJournalView:
     @pytest.fixture
     def url(self) -> str:
-        return reverse("journal_comptable:consulter", kwargs={"annee": 2026})
+        return reverse("journal_comptable:consulter", kwargs={"annee": 2025})
 
     @pytest.fixture
     def lignes(self) -> list[Ligne]:
@@ -60,17 +60,17 @@ class TestConsulterJournalView:
         assert [ligne.pk for ligne in lignes] == [ligne.pk for ligne in received_lignes]
 
     def test_le_context_est_en_ordre_chronologique(self, client, url: str):
-        create_ligne(date=dt.date(2026, 9, 29))
-        create_ligne(date=dt.date(2026, 9, 30))
-        create_ligne(date=dt.date(2026, 9, 28))
+        create_ligne(date=dt.date(2025, 9, 29))
+        create_ligne(date=dt.date(2025, 9, 30))
+        create_ligne(date=dt.date(2025, 9, 28))
 
         response = client.get(url)
         received_lignes = response.context["lignes"]
 
         assert [str(ligne.date) for ligne in received_lignes] == [
-            "2026-09-30",
-            "2026-09-29",
-            "2026-09-28",
+            "2025-09-30",
+            "2025-09-29",
+            "2025-09-28",
         ]
 
     def test_affichage_du_context_dans_le_template(
@@ -92,8 +92,8 @@ class TestConsulterJournalView:
         client,
         url: str,
     ):
-        create_ligne(montant=123)
-        create_ligne(montant=-456)
+        create_ligne(montant=123, date=dt.date(2025, 9, 29))
+        create_ligne(montant=-456, date=dt.date(2025, 9, 29))
 
         response = client.get(url)
 
@@ -105,4 +105,21 @@ class TestConsulterJournalView:
         client,
         url: str,
     ):
-        raise AssertionError
+        ligne1 = create_ligne(
+            date=dt.date(year=2020, month=2, day=1),
+        )
+        ligne2 = create_ligne(
+            date=dt.date(year=2025, month=7, day=1),
+        )
+        ligne3 = create_ligne(
+            date=dt.date(year=2026, month=2, day=1),
+        )
+        ligne4 = create_ligne(
+            date=dt.date(year=2026, month=5, day=1),
+        )
+
+        response = client.get(url)  # 2026-2027
+        assert ligne1.date.strftime("%d/%m/%Y") not in response.content.decode("utf-8")
+        assert ligne2.date.strftime("%d/%m/%Y") in response.content.decode("utf-8")
+        assert ligne3.date.strftime("%d/%m/%Y") in response.content.decode("utf-8")
+        assert ligne4.date.strftime("%d/%m/%Y") not in response.content.decode("utf-8")

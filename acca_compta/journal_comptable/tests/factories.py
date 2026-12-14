@@ -1,5 +1,6 @@
 import datetime as dt
 
+from acca_compta.journal_comptable.models import Annee
 from acca_compta.journal_comptable.models import Categorie
 from acca_compta.journal_comptable.models import Compte
 from acca_compta.journal_comptable.models import Ligne
@@ -26,6 +27,10 @@ def create_sous_categorie(
 
 def create_compte(nom: str) -> Compte:
     return Compte.objects.create(nom=nom)
+
+
+def create_annee(annee_debut: int) -> Annee:
+    return Annee.objects.create(annee_debut=annee_debut)
 
 
 def create_ligne(

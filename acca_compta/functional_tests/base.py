@@ -93,10 +93,6 @@ class FunctionalTest(StaticLiveServerTestCase):
         )
 
     @wait
-    def wait_for_form_next_step(self, step_number: int) -> None:
-        assert f"Étape {step_number} sur 5" in self.browser.page_source
-
-    @wait
     def wait_for_click_element(self, element_id: str) -> None:
         self.browser.find_element(By.ID, element_id).click()
 

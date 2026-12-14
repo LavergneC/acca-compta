@@ -9,11 +9,13 @@ from drf_spectacular.views import SpectacularAPIView
 from drf_spectacular.views import SpectacularSwaggerView
 from rest_framework.authtoken.views import obtain_auth_token
 
+from config.views import annee_selection
 from config.views import homepage
 
 urlpatterns = [
     path("", view=homepage, name="home"),
     path("<int:annee>", view=TemplateView.as_view(template_name="pages/home.html")),
+    path("annee_selection", view=annee_selection, name="annee_selection"),
     # Django Admin, use {% url 'admin:index' %}
     path(settings.ADMIN_URL, admin.site.urls),
     # User management

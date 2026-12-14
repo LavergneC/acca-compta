@@ -1,3 +1,4 @@
+import datetime as dt
 from typing import TYPE_CHECKING
 
 from django.shortcuts import render
@@ -9,7 +10,13 @@ if TYPE_CHECKING:
 
 
 def consulter_journal(request, annee: int) -> HttpResponse:
-    lignes = Ligne.objects.all().order_by("date").reverse()
+    start_date = dt.date(year=annee, month=5, day=1)
+    end_date = dt.date(year=annee + 1, month=4, day=30)
+    lignes = (
+        Ligne.objects.filter(date__range=(start_date, end_date))
+        .order_by("date")
+        .reverse()
+    )
 
     return render(
         request=request,

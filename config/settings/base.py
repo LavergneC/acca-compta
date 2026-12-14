@@ -220,6 +220,7 @@ TEMPLATES = [
                 "django.template.context_processors.tz",
                 "django.contrib.messages.context_processors.messages",
                 "acca_compta.users.context_processors.allauth_settings",
+                "config.context_processors.annee_select",
             ],
         },
     },

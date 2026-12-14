@@ -4,11 +4,13 @@
         "acca",
         "ACCA",
         "annee",
+        "annees",
         "autouse",
         "categorie",
         "depense",
         "depenses",
         "getfixturevalue",
+        "retournee",
         "souscategorie"
     ],
     "python.testing.pytestArgs": [

@@ -72,6 +72,7 @@ class TestConsulterAchatVentes:
     def test_not_logged_user_cant_access(self, client, url: str):
         response = client.get(url)
         assert response.status_code == HTTPStatus.FOUND
+        assert "/accounts/login/" in response.url
 
     def test_recettes_dans_le_contexte(
         self,

@@ -7,6 +7,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.select import Select
 
 from acca_compta.journal_comptable.models import Ligne
+from acca_compta.journal_comptable.tests.factories import create_annee
 from acca_compta.journal_comptable.tests.factories import create_compte
 from acca_compta.journal_comptable.tests.factories import create_ligne
 from acca_compta.journal_comptable.tests.factories import create_sous_categorie
@@ -17,6 +18,8 @@ class LignesDuJournal(FunctionalTest):
         super().setUp()
         self.login()
 
+        create_annee(2025)
+        create_annee(2026)
         self.ligne1 = create_ligne(
             date=dt.date(year=2026, month=7, day=4),
             compte=create_compte(nom="Banque"),
@@ -74,6 +77,11 @@ class LignesDuJournal(FunctionalTest):
 
         annee_selection = Select(self.browser.find_element(By.ID, "id_annee_selection"))
         annee_selection.select_by_visible_text("2025 - 2026")
+        self.browser.find_element(By.ID, "id_changer-d-annee").click()
+
+        self.wait_for_page("ACCA Compta")
+        self.browser.find_element(By.LINK_TEXT, "Journal Comptable").click()
+        self.wait_for_page("Journal comptable")
 
         ligne3 = self.browser.find_element(By.ID, f"id_ligne_{pk3}")
         assert ligne3.find_element(By.ID, f"id_date_{pk3}").text == "01/04/2026"

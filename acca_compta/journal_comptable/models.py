@@ -46,3 +46,10 @@ class Compte(models.Model):
 
     def __str__(self) -> str:
         return self.nom
+
+
+class Annee(models.Model):
+    annee_debut = models.IntegerField(unique=True)
+
+    def __str__(self) -> str:
+        return f"{self.annee_debut} - {self.annee_debut + 1}"

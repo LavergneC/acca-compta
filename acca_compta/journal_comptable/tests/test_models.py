@@ -2,9 +2,11 @@ import datetime as dt
 
 import pytest
 
+from acca_compta.journal_comptable.models import Annee
 from acca_compta.journal_comptable.models import Categorie
 from acca_compta.journal_comptable.models import Compte
 from acca_compta.journal_comptable.models import SousCategorie
+from acca_compta.journal_comptable.tests.factories import create_annee
 from acca_compta.journal_comptable.tests.factories import create_categorie
 from acca_compta.journal_comptable.tests.factories import create_compte
 from acca_compta.journal_comptable.tests.factories import create_ligne
@@ -60,3 +62,11 @@ class TestCompteModel:
         compte = create_compte("Banque")
 
         assert compte.nom == "Banque"
+
+
+class TestAnnee:
+    def test_saving_and_retrieving_items(self):
+        create_annee(annee_debut=2026)
+
+        assert Annee.objects.first().annee_debut == 2026  # noqa: PLR2004
+        assert str(Annee.objects.first()) == "2026 - 2027"
