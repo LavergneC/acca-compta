@@ -139,7 +139,7 @@ class LignesDuJournal(FunctionalTest):
 
         # L'utilisateur va voir son ajout dans le journal comptable
         # depuis l'url
-        self.browser.get(self.live_server_url + "/journal_comptable/consulter")
+        self.browser.get(self.live_server_url + "/2026/journal_comptable/consulter")
         self.wait_for_page("Journal comptable")
 
         # Il repère la ligne qu'il vient d'ajouter
