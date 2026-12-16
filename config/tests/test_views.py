@@ -6,8 +6,6 @@ from freezegun import freeze_time
 
 from acca_compta.journal_comptable.tests.factories import create_annee
 from acca_compta.users.models import User
-from config.context_processors import annee_select
-from config.form import AnneeSelectForm
 
 pytestmark = pytest.mark.django_db
 
@@ -64,6 +62,15 @@ class TestBaseViews:
         response = client.get("/2026")
         assert "/annee_selection" in response.content.decode("utf-8")
 
+    def test_homepage_avec_mauvaise_annee(self, client):
+        create_annee(2026)
+
+        client.force_login(User.objects.create_user("acca_bordeaux"))
+
+        response = client.get("/2054")
+
+        assert response.status_code == HTTPStatus.NOT_FOUND
+
 
 class TestAnneeSelectionView:
     @pytest.fixture
@@ -107,10 +114,6 @@ class TestAnneeSelectionView:
 
 
 class TestContextProcessors:
-    def test_annee_select_retourne_le_formulaire(self):
-        valeur_retournee = annee_select(None)
-        assert isinstance(valeur_retournee["annee_form"], AnneeSelectForm)
-
     def test_annee_select_initial_annee(self, client):
         annee_2012 = create_annee(2012)
         create_annee(2015)

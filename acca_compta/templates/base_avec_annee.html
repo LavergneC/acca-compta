@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block annee_selection %}
+  <li class="nav-item px-3">
+    <hr class="my-2" />
+  </li>
+  <li class="nav-item px-3 py-2">
+    <form method="post"
+          action="{% url 'annee_selection' %}"
+          class="d-grid gap-2">
+      {% csrf_token %}
+      {{ annee_form }}
+      <button type="submit"
+              id="id_changer-d-annee"
+              class="btn btn-dark btn-sm w-100 rounded-2 shadow-sm">Changer d'année</button>
+    </form>
+  </li>
+  <li class="nav-item px-3">
+    <hr class="my-2" />
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if request.resolver_match.namespace == 'journal_comptable' %}active{% endif %}"
+       href="{% url 'journal_comptable:consulter' annee=request.resolver_match.kwargs.annee %}">Journal Comptable</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if request.resolver_match.namespace == 'achats_ventes' %}active{% endif %}"
+       href="{% url 'achats_ventes:consulter' annee=request.resolver_match.kwargs.annee %}">Achats et Ventes</a>
+  </li>
+  <li class="nav-item mt-auto">
+    <a class="nav-link logout-link fw-bold"
+       href="{% url 'account_logout' %}">Se déconnecter</a>
+  </li>
+{% endblock annee_selection %}

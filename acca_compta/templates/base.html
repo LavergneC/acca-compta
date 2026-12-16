@@ -59,40 +59,13 @@
                   aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
           </button>
+          {% include "toasts.html" %}
           <a class="navbar-brand d-block fs-4 ms-3 fw-bold text-dark mb-4"
              href="{% url 'home' %}">ACCA Comptabilité</a>
           <ul class="nav flex-column flex-grow-1">
             {% if request.user.is_authenticated and request.resolver_match.kwargs.annee %}
-              <li class="nav-item px-3">
-                <hr class="my-2" />
-              </li>
-              <li class="nav-item px-3 py-2">
-                <form method="post"
-                      action="{% url 'annee_selection' %}"
-                      class="d-grid gap-2">
-                  {% csrf_token %}
-                  {{ annee_form }}
-                  <button type="submit"
-                          id="id_changer-d-annee"
-                          class="btn btn-dark btn-sm w-100 rounded-2 shadow-sm">Changer d'année</button>
-                </form>
-              </li>
-              <li class="nav-item px-3">
-                <hr class="my-2" />
-              </li>
-              {% include "toasts.html" %}
-              <li class="nav-item">
-                <a class="nav-link {% if request.resolver_match.namespace == 'journal_comptable' %}active{% endif %}"
-                   href="{% url 'journal_comptable:consulter' annee=request.resolver_match.kwargs.annee %}">Journal Comptable</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link {% if request.resolver_match.namespace == 'achats_ventes' %}active{% endif %}"
-                   href="{% url 'achats_ventes:consulter' annee=request.resolver_match.kwargs.annee %}">Achats et Ventes</a>
-              </li>
-              <li class="nav-item mt-auto">
-                <a class="nav-link logout-link fw-bold"
-                   href="{% url 'account_logout' %}">{% translate "Sign Out" %}</a>
-              </li>
+              {% block annee_selection %}
+              {% endblock annee_selection %}
             {% else %}
               <li class="nav-item mt-auto">
                 {# URL provided by django-allauth/account/urls.py #}

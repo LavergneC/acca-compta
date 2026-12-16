@@ -134,7 +134,7 @@ class TestLigneManager:
         create_ligne(sous_categorie=ss_cat2, montant=1)
         create_ligne(sous_categorie=ss_cat1, montant=-10)
 
-        assert Ligne.objects.total_recette() == 2  # noqa: PLR2004
+        assert Ligne.objects.total_recette(annee=2026) == 2  # noqa: PLR2004
 
     def test_total_depenses(self):
         ss_cat1 = create_sous_categorie()
@@ -144,7 +144,7 @@ class TestLigneManager:
         create_ligne(sous_categorie=ss_cat2, montant=-1)
         create_ligne(sous_categorie=ss_cat1, montant=-10)
 
-        assert Ligne.objects.total_depenses() == -11  # noqa: PLR2004
+        assert Ligne.objects.total_depenses(annee=2026) == -11  # noqa: PLR2004
 
     def test_annee_filter(self):
         create_ligne(date=dt.date(2026, 4, 30))
