@@ -246,3 +246,32 @@ class TestConsulterAchatVentes:
         response = client.get(url).content.decode("utf-8")
 
         assert ">20.00 €" in response
+
+    def test_recettes_categories_ordonnee_par_total(self, client, url: str):
+        ss_cat_a = create_sous_categorie("A", "a")
+        ss_cat_b = create_sous_categorie("B", "b")
+        ss_cat_c = create_sous_categorie("C", "c")
+
+        create_ligne(
+            sous_categorie=ss_cat_a,
+            montant=10,
+            date=dt.date(2026, 5, 1),
+        )
+        create_ligne(
+            sous_categorie=ss_cat_b,
+            montant=100,
+            date=dt.date(2026, 5, 1),
+        )
+        create_ligne(
+            sous_categorie=ss_cat_c,
+            montant=1,
+            date=dt.date(2026, 5, 1),
+        )
+
+        response = client.get(url)
+
+        assert list(response.context["recettes"]["categories"]) == [
+            ss_cat_b.categorie,
+            ss_cat_a.categorie,
+            ss_cat_c.categorie,
+        ], response.context["recettes"]["categories"]

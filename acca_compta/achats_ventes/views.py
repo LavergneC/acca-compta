@@ -20,13 +20,17 @@ def consulter_achats_ventes(request, annee: int) -> HttpResponse:
                 "total": Ligne.objects.total_recette(annee),
                 "categories": Categorie.objects.categories_avec_recettes_annotated(
                     annee,
-                ),
+                )
+                .order_by("total")
+                .reverse(),
             },
             "depenses": {
                 "total": Ligne.objects.total_depenses(annee),
                 "categories": Categorie.objects.categories_avec_depenses_annotated(
                     annee,
-                ),
+                )
+                .order_by("total")
+                .reverse(),
             },
         },
     )
