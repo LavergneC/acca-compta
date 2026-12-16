@@ -1,13 +1,13 @@
 from django.db import models
 
-from acca_compta.journal_comptable.managers import CategorieManager
-from acca_compta.journal_comptable.managers import LigneManager
+from acca_compta.journal_comptable.managers import CategorieManagerQuerySet
+from acca_compta.journal_comptable.managers import LigneManagerQuerySet
 
 
 class Categorie(models.Model):
     nom = models.CharField(unique=True)
 
-    objects = CategorieManager()
+    objects = CategorieManagerQuerySet().as_manager()
 
     def __str__(self) -> str:
         return self.nom
@@ -33,7 +33,7 @@ class Ligne(models.Model):
     )
     montant = models.DecimalField(decimal_places=2, max_digits=9)
 
-    objects = LigneManager()
+    objects = LigneManagerQuerySet().as_manager()
 
     def __str__(self) -> str:
         return (

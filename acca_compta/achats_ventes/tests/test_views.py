@@ -1,3 +1,4 @@
+import datetime as dt
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
@@ -228,3 +229,20 @@ class TestConsulterAchatVentes:
         assert "Une autre sous categorie" in response
         assert ">-30.00 €" in response
         assert ">-100.00 €" in response
+
+    def test_filtre_sur_l_annee_selectionne(self, client, url: str):
+        create_ligne(
+            sous_categorie=create_sous_categorie("a", "aa"),
+            montant=10,
+            date=dt.date(2026, 5, 1),
+        )
+        create_ligne(
+            sous_categorie=create_sous_categorie("", ""),
+            montant=10,
+            date=dt.date(2027, 4, 30),
+        )
+        create_ligne(montant=10, date=dt.date(2025, 5, 1))
+
+        response = client.get(url).content.decode("utf-8")
+
+        assert ">20.00 €" in response

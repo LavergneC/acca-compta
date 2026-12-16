@@ -17,12 +17,16 @@ def consulter_achats_ventes(request, annee: int) -> HttpResponse:
         template_name="achats_ventes/consulter.html",
         context={
             "recettes": {
-                "total": Ligne.objects.total_recette(),
-                "categories": Categorie.objects.categories_avec_recettes_annotated(),
+                "total": Ligne.objects.total_recette(annee),
+                "categories": Categorie.objects.categories_avec_recettes_annotated(
+                    annee,
+                ),
             },
             "depenses": {
-                "total": Ligne.objects.total_depenses(),
-                "categories": Categorie.objects.categories_avec_depenses_annotated(),
+                "total": Ligne.objects.total_depenses(annee),
+                "categories": Categorie.objects.categories_avec_depenses_annotated(
+                    annee,
+                ),
             },
         },
     )
