@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect
 from django.shortcuts import render
@@ -45,4 +46,6 @@ def homepage_annee(request: HttpRequest, annee: int) -> HttpResponse:
 @require_POST
 def annee_selection(request: HttpRequest) -> HttpResponse:
     annee = get_object_or_404(Annee, pk=request.POST["annee_selection"])
+    messages.success(request, f"Année comptable sélectionnée : {annee!s}")
+
     return redirect("/" + str(annee.annee_debut))

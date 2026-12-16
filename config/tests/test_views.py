@@ -1,6 +1,7 @@
 from http import HTTPStatus
 
 import pytest
+from django.contrib import messages
 from django.urls import reverse
 from freezegun import freeze_time
 
@@ -107,6 +108,12 @@ class TestAnneeSelectionView:
 
         assert response.status_code == HTTPStatus.FOUND
         assert response.url == "/2020"
+
+        messages_sent = [
+            m.message for m in messages.get_messages(response.wsgi_request)
+        ]
+
+        assert messages_sent == ["Année comptable sélectionnée : 2020 - 2021"]
 
     def test_post_mauvaise_annee(self, client, url: str):
         response = client.post(url, {"annee_selection": 1})

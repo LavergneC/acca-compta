@@ -1,5 +1,59 @@
 {% extends "base_avec_annee.html" %}
 
 {% block title %}
-  ACCA Compta
+  Accueil — ACCA Compta
 {% endblock title %}
+{% block content %}
+  <section class="py-4 py-lg-5">
+    {% if user.is_authenticated %}
+      <header class="mb-4">
+        <h1 class="display-6 fw-bold">
+          Bienvenue sur la gestion comptable de l'{{ user.get_short_name|default:user.username }} !
+        </h1>
+        <p>
+          Année comptable :
+          <span class="badge text-bg-dark fs-6">
+            {{ request.resolver_match.kwargs.annee }} - {{ request.resolver_match.kwargs.annee|add:"1" }}
+          </span>
+        </p>
+      </header>
+      <div class="row g-4">
+        <div class="col-12 col-md-6">
+          <article class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+              <h2 class="h4 card-title">Journal comptable</h2>
+              <p class="card-text text-body-secondary">Consultez et gérez les lignes comptables de l’année.</p>
+              <a class="btn btn-outline-success mt-auto align-self-start"
+                 href="{% url 'journal_comptable:consulter' annee=request.resolver_match.kwargs.annee %}">
+                Ouvrir le journal
+              </a>
+            </div>
+          </article>
+        </div>
+        <div class="col-12 col-md-6">
+          <article class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+              <h2 class="h4 card-title">Achats et ventes</h2>
+              <p class="card-text text-body-secondary">Consultez le récapitulatif des achats et des ventes.</p>
+              <a class="btn btn-outline-success mt-auto align-self-start"
+                 href="{% url 'achats_ventes:consulter' annee=request.resolver_match.kwargs.annee %}">
+                Consulter les achats et ventes
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+      <p class="lead text-body-secondary mt-5">
+        Vous pouvez revenir à cette page à tout moment en cliquant sur "<b>ACCA Comptabilité</b>" dans le menu de gauche.
+      </p>
+    {% else %}
+      <div class="text-center py-5">
+        <h1 class="display-6 fw-bold">Bienvenue sur ACCA Compta</h1>
+        <p class="lead text-body-secondary my-4">
+          Connectez-vous pour accéder aux outils de gestion comptable de votre ACCA.
+        </p>
+        <a class="btn btn-success btn-lg" href="{% url 'account_login' %}">Se connecter</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock content %}
