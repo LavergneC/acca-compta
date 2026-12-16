@@ -110,3 +110,14 @@ class TestContextProcessors:
     def test_annee_select_retourne_le_formulaire(self):
         valeur_retournee = annee_select(None)
         assert isinstance(valeur_retournee["annee_form"], AnneeSelectForm)
+
+    def test_annee_select_initial_annee(self, client):
+        annee_2012 = create_annee(2012)
+        create_annee(2015)
+
+        response = client.get(f"/{annee_2012.annee_debut}")
+
+        assert (
+            response.context["annee_form"].fields["annee_selection"].initial
+            == annee_2012
+        )

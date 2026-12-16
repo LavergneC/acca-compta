@@ -25,3 +25,14 @@ class TestAnneeSelectForm:
             "2025 - 2026",
             "2016 - 2017",
         ], choices
+
+    def test_from_initial_value(self):
+        create_annee(annee_debut=2025)
+        annee_2026 = create_annee(annee_debut=2026)
+        annee_2016 = create_annee(annee_debut=2016)
+
+        assert AnneeSelectForm().fields["annee_selection"].initial == annee_2026
+        assert (
+            AnneeSelectForm(pre_select_annee=2016).fields["annee_selection"].initial
+            == annee_2016
+        )
