@@ -18,6 +18,11 @@ class TestNouvelleLigneForm:
         assert 'id="id_sous_categorie"' in form.as_p()
         assert 'id="id_montant"' in form.as_p()
 
+    def test_form_fields_do_not_render_labels(self):
+        form = NouvelleLigneForm()
+
+        assert all(field.label == "" for field in form.fields.values())
+
     def test_meta_categorie_field_values(self):
         meta_categories = [
             create_categorie("Ventes"),

@@ -21,6 +21,9 @@ class NouvelleLigneForm(forms.models.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+        for field in self.fields.values():
+            field.label = ""
+
         # S'il y a des datas, c'est le post final, pas besoin de filtrer les categories
         if kwargs.get("data") is not None:
             return
