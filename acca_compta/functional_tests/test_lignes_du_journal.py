@@ -154,3 +154,92 @@ class LignesDuJournal(FunctionalTest):
             == "Frais généraux - Papeterie"
         )
         assert ligne1.find_element(By.ID, f"id_montant_{new_id}").text == "-10,50 €"
+
+    def test_modifier_une_ligne(self):
+        # Depuis la page de garde
+        self.browser.get(self.live_server_url)
+        self.wait_for_page("ACCA Compta")
+
+        # L'utilisateur utilise le menu pour accéder au journal
+        self.browser.find_element(By.LINK_TEXT, "Journal Comptable").click()
+        self.wait_for_page("Journal comptable")
+
+        # La ligne 2 est présente
+        pk2 = self.ligne2.pk
+        ligne2 = self.browser.find_element(By.ID, f"id_ligne_{pk2}")
+        assert ligne2.find_element(By.ID, f"id_date_{pk2}").text == "01/07/2026"
+        assert ligne2.find_element(By.ID, f"id_compte_{pk2}").text == "Livret A"
+        assert (
+            ligne2.find_element(By.ID, f"id_categorie_{pk2}").text
+            == "Intérêts - Livret A"
+        )
+        assert ligne2.find_element(By.ID, f"id_montant_{pk2}").text == "+260,00 €"
+
+        # Il clique sur le bouton d'édition
+        ligne2.find_element(By.ID, f"id_edit-button-{pk2}").click()
+
+        # Il obtiens un formulaire
+        form = self.wait_for_element(f"id_form-ligne-{pk2}")
+
+        # il vérifies les informations pré-remplie
+        assert form.find_element(By.ID, "id_date").text == "15/07/2026"
+        assert form.find_element(By.ID, "id_compte").text == "Caisse"
+        assert form.find_element(By.ID, "id_categorie").text == "Frais généraux"
+        assert (
+            form.find_element(By.ID, "id_sous_categorie").text
+            == "Frais généraux - Papeterie"
+        )
+        assert form.find_element(By.ID, "id_montant").text == "-10,50 €"
+
+        # Il modifie la catégorie
+        categorie = Select(form.find_element(By.ID, "id_categorie"))
+        categorie.select_by_visible_text("Grand gibier")
+        sous_categorie = Select(form.find_element(By.ID, "id_sous_categorie"))
+        sous_categorie.select_by_visible_text("Grand gibier - chevreuil")
+        form.find_element(By.ID, f"id_form-{pk2}-submit-button").click()
+
+        ligne2 = self.wait_for_element(f"id_ligne_{pk2}")
+        assert ligne2.find_element(By.ID, f"id_date_{pk2}").text == "01/07/2026"
+        assert ligne2.find_element(By.ID, f"id_compte_{pk2}").text == "Livret A"
+        assert (
+            ligne2.find_element(By.ID, f"id_categorie_{pk2}").text
+            == "Grand gibier - chevreuil"
+        )
+        assert ligne2.find_element(By.ID, f"id_montant_{pk2}").text == "+260,00 €"
+
+    def test_supprimer_une_ligne(self):
+        # Depuis la page de garde
+        self.browser.get(self.live_server_url)
+        self.wait_for_page("ACCA Compta")
+
+        # L'utilisateur utilise le menu pour accéder au journal
+        self.browser.find_element(By.LINK_TEXT, "Journal Comptable").click()
+        self.wait_for_page("Journal comptable")
+
+        # La ligne 2 est présente
+        pk2 = self.ligne2.pk
+        ligne2 = self.browser.find_element(By.ID, f"id_ligne_{pk2}")
+        assert ligne2.find_element(By.ID, f"id_date_{pk2}").text == "01/07/2026"
+        assert ligne2.find_element(By.ID, f"id_compte_{pk2}").text == "Livret A"
+        assert (
+            ligne2.find_element(By.ID, f"id_categorie_{pk2}").text
+            == "Intérêts - Livret A"
+        )
+        assert ligne2.find_element(By.ID, f"id_montant_{pk2}").text == "+260,00 €"
+
+        # Il clique sur le bouton de suppression
+        ligne2.find_element(By.ID, f"id_delete-button-{pk2}").click()
+        self.wait_for_click_element("modal_delete_button_1_id")
+
+        # Un message de succès s'affiche
+        self.wait_for_message("Ligne comptable supprimée avec succès")
+
+        # La ligne est supprimée
+        with pytest.raises(NoSuchElementException):
+            self.browser.find_element(By.ID, f"id_ligne_{pk2}")
+
+        self.browser.find_element(By.LINK_TEXT, "Journal Comptable").click()
+        self.wait_for_page("Journal comptable")
+
+        with pytest.raises(NoSuchElementException):
+            self.browser.find_element(By.ID, f"id_ligne_{pk2}")

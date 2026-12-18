@@ -3,6 +3,8 @@ import subprocess
 FUNCTIONAL_TESTS_PATHS = [
     "test_lignes_du_journal.LignesDuJournal.test_consulter_journal",
     "test_lignes_du_journal.LignesDuJournal.test_ajouter_une_recette",
+    "test_lignes_du_journal.LignesDuJournal.test_supprimer_une_ligne",
+    "test_lignes_du_journal.LignesDuJournal.test_modifier_une_ligne",
     "test_login.LoginTest.test_login",
     "test_achats_ventes.AchatVentes.test_achats_ventes",
 ]
