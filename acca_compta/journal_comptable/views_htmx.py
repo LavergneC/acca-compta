@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 
 from acca_compta.journal_comptable.forms import NouvelleLigneForm
 from acca_compta.journal_comptable.models import Ligne
+from acca_compta.utils import dans_l_annee_fiscale
 from acca_compta.utils import require_htmx
 
 
@@ -43,6 +44,19 @@ def submit_half_nouvelle_ligne(request, annee: int) -> HttpResponse:
 def submit_nouvelle_ligne(request, annee: int) -> HttpResponse:
     form = NouvelleLigneForm(data=request.POST)
     if form.is_valid() is False:
+        return render(
+            request,
+            template_name="journal_comptable/components/edit_nouvelle_ligne.html",
+            context={"form": form},
+        )
+
+    if dans_l_annee_fiscale(date=form.cleaned_data["date"], annee=annee) is False:
+        msg = (
+            "La date indiquée est en dehors de l'année fiscale sélectionnée : "
+            f"{annee} - {annee + 1}."
+        )
+        messages.error(request, msg)
+
         return render(
             request,
             template_name="journal_comptable/components/edit_nouvelle_ligne.html",

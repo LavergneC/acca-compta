@@ -1,9 +1,12 @@
+import datetime as dt
 import itertools
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import TypeVar
 
 from django.test import Client
+
+from acca_compta.utils import dans_l_annee_fiscale
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -42,3 +45,15 @@ class HtmxClient(Client):
 
     def htmx_post(self, url, **kwargs):
         return self.post(url, **{"HTTP_HX-Request": "true"}, **kwargs)
+
+
+def test_dans_l_annee_fiscale():
+    date_debut = dt.date(day=1, month=5, year=2042)
+    assert dans_l_annee_fiscale(date_debut, 2041) is False
+    assert dans_l_annee_fiscale(date_debut, 2042) is True
+    assert dans_l_annee_fiscale(date_debut, 2043) is False
+
+    date_fin = dt.date(day=30, month=4, year=2042)
+    assert dans_l_annee_fiscale(date_fin, 2041) is True
+    assert dans_l_annee_fiscale(date_fin, 2042) is False
+    assert dans_l_annee_fiscale(date_fin, 2043) is False

@@ -277,6 +277,33 @@ class TestSubmitNouvelleLigne:
         ]
         assert response.context["form"]["compte"].value() == str(self.compte.pk)
 
+    def test_erreur_si_la_date_est_hors_de_l_annee(
+        self,
+        client: HtmxClient,
+        url: str,
+        data: dict,
+    ):
+        # l'url pointe vers '2026'
+        data["date"] = "2026-04-30"  # année 2025-2026
+
+        response = client.htmx_post(url, data=data)
+
+        assert response.status_code == HTTPStatus.OK
+
+        # La vue retourne le formulaire
+        assert "journal_comptable/components/edit_nouvelle_ligne.html" in [
+            t.name for t in response.templates
+        ]
+        messages_sent = [
+            m.message for m in messages.get_messages(response.wsgi_request)
+        ]
+        assert messages_sent == [
+            (
+                "La date indiquée est en dehors de l'année fiscale sélectionnée : "
+                "2026 - 2027."
+            ),
+        ]
+
 
 class TestTextLigne:
     @pytest.fixture
