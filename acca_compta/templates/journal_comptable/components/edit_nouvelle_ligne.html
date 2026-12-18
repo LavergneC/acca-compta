@@ -14,7 +14,7 @@
     <div>{{ form.sous_categorie | as_crispy_field }}</div>
   </td>
   <td>{{ form.montant | as_crispy_field }}</td>
-  <td class="center-align">
+  <td class="text-end">
     <a id="id_form-cancel-button"
        class="btn-circle"
        hx-get="{% url 'journal_comptable:cancel_edit_nouvelle_ligne' annee=request.resolver_match.kwargs.annee %}"
