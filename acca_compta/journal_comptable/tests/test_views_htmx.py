@@ -18,6 +18,12 @@ pytestmark = pytest.mark.django_db
 
 
 class TestEditNouvelleLigneView:
+    @pytest.fixture(autouse=True)
+    def login(self, client, request) -> None:
+        if "no_login" in request.keywords:
+            return
+        client.force_login(User.objects.create_user("acca_bordeaux"))
+
     @pytest.fixture
     def client(self) -> HtmxClient:
         return HtmxClient()
@@ -93,6 +99,12 @@ class TestEditNouvelleLigneView:
 
 
 class TestCancelEditNouvelleLigne:
+    @pytest.fixture(autouse=True)
+    def login(self, client, request) -> None:
+        if "no_login" in request.keywords:
+            return
+        client.force_login(User.objects.create_user("acca_bordeaux"))
+
     @pytest.fixture
     def client(self):
         return HtmxClient()
@@ -122,6 +134,12 @@ class TestCancelEditNouvelleLigne:
 
 
 class TestHalfSubmitNouvelleLigne:
+    @pytest.fixture(autouse=True)
+    def login(self, client, request) -> None:
+        if "no_login" in request.keywords:
+            return
+        client.force_login(User.objects.create_user("acca_bordeaux"))
+
     @pytest.fixture
     def client(self):
         return HtmxClient()

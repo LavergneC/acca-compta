@@ -13,6 +13,7 @@ from acca_compta.utils import dans_l_annee_fiscale
 from acca_compta.utils import require_htmx
 
 
+@login_required
 @require_GET
 @require_htmx
 def edit_nouvelle_ligne(request, annee: int) -> HttpResponse:
@@ -23,12 +24,14 @@ def edit_nouvelle_ligne(request, annee: int) -> HttpResponse:
     )
 
 
+@login_required
 @require_GET
 @require_htmx
 def cancel_edit_nouvelle_ligne(request, annee: int) -> HttpResponse:
     return HttpResponse()
 
 
+@login_required
 @require_POST
 @require_htmx
 def submit_half_nouvelle_ligne(request, annee: int) -> HttpResponse:
