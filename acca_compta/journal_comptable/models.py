@@ -32,6 +32,12 @@ class Ligne(models.Model):
         on_delete=models.CASCADE,
     )
     montant = models.DecimalField(decimal_places=2, max_digits=9)
+    user = models.ForeignKey(
+        "users.User",
+        on_delete=models.CASCADE,
+        default=None,
+        null=True,
+    )
 
     objects = LigneManagerQuerySet().as_manager()
 

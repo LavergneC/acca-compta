@@ -8,11 +8,18 @@ from acca_compta.journal_comptable.models import Ligne
 from acca_compta.journal_comptable.tests.factories import create_compte
 from acca_compta.journal_comptable.tests.factories import create_ligne
 from acca_compta.journal_comptable.tests.factories import create_sous_categorie
+from acca_compta.users.models import User
 
 pytestmark = pytest.mark.django_db
 
 
 class TestConsulterJournalView:
+    @pytest.fixture(autouse=True)
+    def login(self, client, request) -> None:
+        if "no_login" in request.keywords:
+            return
+        client.force_login(User.objects.create_user("acca_bordeaux"))
+
     @pytest.fixture
     def url(self) -> str:
         return reverse("journal_comptable:consulter", kwargs={"annee": 2025})
@@ -37,6 +44,12 @@ class TestConsulterJournalView:
     def test_access_consulter_journal(self, client, url: str):
         response = client.get(url)
         assert response.status_code == HTTPStatus.OK
+
+    @pytest.mark.no_login
+    def test_not_logged_user_cant_access(self, client, url: str):
+        response = client.get(url)
+        assert response.status_code == HTTPStatus.FOUND
+        assert "/accounts/login/" in response.url
 
     def test_consulter_journal_render_correct_template(self, client, url: str):
         response = client.get(url)
@@ -123,3 +136,34 @@ class TestConsulterJournalView:
         assert ligne2.date.strftime("%d/%m/%Y") in response.content.decode("utf-8")
         assert ligne3.date.strftime("%d/%m/%Y") in response.content.decode("utf-8")
         assert ligne4.date.strftime("%d/%m/%Y") not in response.content.decode("utf-8")
+
+    def test_affichage_des_lignes_pour_l_utilisateur_connecte(
+        self,
+        client,
+        url: str,
+    ):
+        ligne_bordeaux = create_ligne(
+            date=dt.date(year=2025, month=7, day=4),
+            compte=create_compte(nom="Banque"),
+            sous_categorie=create_sous_categorie("Frais", "Bordeaux"),
+            montant=-12.45,
+            user=User.objects.get(username="acca_bordeaux"),
+        )
+        create_ligne(
+            date=dt.date(year=2025, month=7, day=4),
+            compte=create_compte(nom="Banque"),
+            sous_categorie=create_sous_categorie("Frais", "Paris"),
+            montant=-12.45,
+            user=User.objects.create(username="acca_paris"),
+        )
+        none_line = create_ligne(
+            date=dt.date(year=2025, month=7, day=4),
+            compte=create_compte(nom="Banque"),
+            sous_categorie=create_sous_categorie("Frais", "Paris"),
+            montant=-12.45,
+        )
+        none_line.user = None
+        none_line.save()
+
+        response = client.get(url)  # acca_bordeaux
+        assert list(response.context["lignes"]) == [ligne_bordeaux]

@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.shortcuts import render
@@ -39,6 +40,7 @@ def submit_half_nouvelle_ligne(request, annee: int) -> HttpResponse:
     )
 
 
+@login_required
 @require_POST
 @require_htmx
 def submit_nouvelle_ligne(request, annee: int) -> HttpResponse:
@@ -66,6 +68,9 @@ def submit_nouvelle_ligne(request, annee: int) -> HttpResponse:
     messages.success(request, "Ligne comptable ajoutée")
 
     ligne = form.save()
+    ligne.user = request.user
+    ligne.save()
+
     return redirect(
         reverse(
             "journal_comptable:text_ligne",

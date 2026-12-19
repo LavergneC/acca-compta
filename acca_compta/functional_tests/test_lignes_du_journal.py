@@ -11,13 +11,13 @@ from acca_compta.journal_comptable.tests.factories import create_annee
 from acca_compta.journal_comptable.tests.factories import create_compte
 from acca_compta.journal_comptable.tests.factories import create_ligne
 from acca_compta.journal_comptable.tests.factories import create_sous_categorie
+from acca_compta.users.models import User
 
 
 class LignesDuJournal(FunctionalTest):
     def setUp(self) -> None:
         super().setUp()
         self.login()
-
         create_annee(2025)
         create_annee(2026)
         self.ligne1 = create_ligne(
@@ -25,21 +25,36 @@ class LignesDuJournal(FunctionalTest):
             compte=create_compte(nom="Banque"),
             sous_categorie=create_sous_categorie("Grand gibier", "chevreuil"),
             montant=-258.54,
+            user=self.user,
         )
         self.ligne2 = create_ligne(
             date=dt.date(year=2026, month=7, day=1),
             compte=create_compte(nom="Livret A"),
             sous_categorie=create_sous_categorie("Intérêts", "Livret A"),
             montant=260.00,
+            user=self.user,
         )
         self.ligne3 = create_ligne(
             date=dt.date(year=2026, month=4, day=1),
             compte=create_compte(nom="Autre"),
             sous_categorie=create_sous_categorie("Tasse", "Chiba"),
             montant=12.00,
+            user=self.user,
         )
         create_sous_categorie(categorie="Frais généraux", nom="Papeterie")
         create_compte("Caisse")
+
+        other_user = User.objects.create_user(
+            username="Pierre",
+            password="testpassword",  # noqa: S106
+        )
+        self.ligne4 = create_ligne(
+            date=dt.date(year=2026, month=4, day=1),
+            compte=create_compte(nom="Autre"),
+            sous_categorie=create_sous_categorie("Tasse", "Chiba"),
+            montant=12.00,
+            user=other_user,
+        )
 
     def test_consulter_journal(self):
         # Depuis la page de garde
@@ -91,6 +106,10 @@ class LignesDuJournal(FunctionalTest):
 
         with pytest.raises(NoSuchElementException):
             self.browser.find_element(By.ID, f"id_ligne_{pk2}")
+
+        # Ligne de l'autre utilisateur non affichée
+        with pytest.raises(NoSuchElementException):
+            self.browser.find_element(By.ID, f"id_ligne_{self.ligne4.pk}")
 
     def test_ajouter_une_recette(self):
         # Depuis la page de garde

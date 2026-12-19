@@ -12,6 +12,7 @@ from acca_compta.journal_comptable.tests.factories import create_compte
 from acca_compta.journal_comptable.tests.factories import create_ligne
 from acca_compta.journal_comptable.tests.factories import create_sous_categorie
 from acca_compta.test_utils import HtmxClient
+from acca_compta.users.models import User
 
 pytestmark = pytest.mark.django_db
 
@@ -182,6 +183,12 @@ class TestHalfSubmitNouvelleLigne:
 
 
 class TestSubmitNouvelleLigne:
+    @pytest.fixture(autouse=True)
+    def login(self, client, request) -> None:
+        if "no_login" in request.keywords:
+            return
+        client.force_login(User.objects.create_user("acca_bordeaux"))
+
     @pytest.fixture
     def client(self):
         return HtmxClient()
@@ -206,6 +213,13 @@ class TestSubmitNouvelleLigne:
             "montant": "123.11",
         }
 
+    @pytest.mark.no_login
+    def test_not_logged_user_cant_access(self, client, url: str, data: dict):
+        response = client.htmx_post(url, data=data)
+
+        assert response.status_code == HTTPStatus.FOUND
+        assert "/accounts/login/" in response.url
+
     def test_access_view_with_htmx_post(
         self,
         client: HtmxClient,
@@ -214,6 +228,7 @@ class TestSubmitNouvelleLigne:
     ):
         response = client.htmx_post(url, data=data)
         assert response.status_code == HTTPStatus.FOUND
+        assert "/accounts/login/" not in response.url
 
     def test_cant_access_view_with_normal_post(self, client: HtmxClient, url: str):
         response = client.post(url, data={})
@@ -239,6 +254,7 @@ class TestSubmitNouvelleLigne:
         assert new_ligne.compte.pk == data["compte"]
         assert new_ligne.sous_categorie.pk == data["sous_categorie"]
         assert new_ligne.montant == Decimal(data["montant"])
+        assert new_ligne.user == User.objects.get(username="acca_bordeaux")
 
     def test_post_redirect_to_text_htmx_view_on_success_with_message(
         self,

@@ -5,6 +5,7 @@ from acca_compta.journal_comptable.models import Categorie
 from acca_compta.journal_comptable.models import Compte
 from acca_compta.journal_comptable.models import Ligne
 from acca_compta.journal_comptable.models import SousCategorie
+from acca_compta.users.models import User
 
 
 def create_categorie(nom: str) -> Categorie:
@@ -38,6 +39,7 @@ def create_ligne(
     compte: Compte | None = None,
     sous_categorie: SousCategorie | None = None,
     montant: float | None = None,
+    user: User | None = None,
 ) -> Ligne:
     if sous_categorie is None:
         categorie, _ = Categorie.objects.get_or_create(nom="Deck")
@@ -46,9 +48,13 @@ def create_ligne(
             nom="Carte",
         )
 
+    if user is None and User.objects.first() is not None:
+        user = User.objects.first()
+
     return Ligne.objects.create(
         date=date if date is not None else dt.date(2026, 9, 29),
         compte=compte if compte is not None else create_compte(nom="Credit"),
         sous_categorie=sous_categorie,
         montant=montant if montant is not None else 123.45,
+        user=user,
     )

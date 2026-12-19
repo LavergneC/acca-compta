@@ -5,12 +5,14 @@ import pytest
 from acca_compta.journal_comptable.models import Annee
 from acca_compta.journal_comptable.models import Categorie
 from acca_compta.journal_comptable.models import Compte
+from acca_compta.journal_comptable.models import Ligne
 from acca_compta.journal_comptable.models import SousCategorie
 from acca_compta.journal_comptable.tests.factories import create_annee
 from acca_compta.journal_comptable.tests.factories import create_categorie
 from acca_compta.journal_comptable.tests.factories import create_compte
 from acca_compta.journal_comptable.tests.factories import create_ligne
 from acca_compta.journal_comptable.tests.factories import create_sous_categorie
+from acca_compta.users.models import User
 
 pytestmark = pytest.mark.django_db
 
@@ -44,7 +46,11 @@ class TestLigneModel:
                 nom="Chevreuil",
             ),
             montant=1451786.21,
+            user=User.objects.create_user(username="Clément"),
         )
+
+        ligne = Ligne.objects.first()
+        assert ligne is not None
 
         assert str(ligne.date) == "2025-07-04"
 
@@ -54,7 +60,8 @@ class TestLigneModel:
         assert isinstance(ligne.sous_categorie, SousCategorie)
         assert str(ligne.sous_categorie) == "Grand gibier - Chevreuil"
 
-        assert ligne.montant == 1451786.21  # noqa: PLR2004
+        assert float(ligne.montant) == 1451786.21  # noqa: PLR2004
+        assert ligne.user.username == "Clément"
 
 
 class TestCompteModel:
