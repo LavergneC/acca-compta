@@ -275,3 +275,46 @@ class TestConsulterAchatVentes:
             ss_cat_a.categorie,
             ss_cat_c.categorie,
         ], response.context["recettes"]["categories"]
+
+    def test_linges_autre_utilisateur_hors_total(
+        self,
+        client,
+        url: str,
+        lignes_sommes: list[Ligne],
+    ):
+        create_ligne(
+            sous_categorie=create_sous_categorie("A", "a"),
+            montant=1,
+            date=dt.date(2026, 5, 1),
+            user=User.objects.create_user("acca_paris"),
+        )
+        create_ligne(
+            sous_categorie=create_sous_categorie("A", "a"),
+            montant=-1,
+            date=dt.date(2026, 5, 1),
+            user=User.objects.get(username="acca_paris"),
+        )
+
+        response = client.get(url)
+
+        assert response.context["recettes"]["total"] == 20  # noqa: PLR2004
+        assert response.context["depenses"]["total"] == -200  # noqa: PLR2004
+
+    def test_linges_autre_utilisateur_masquees(self, client, url: str):
+        create_ligne(
+            sous_categorie=create_sous_categorie("A", "a"),
+            montant=1,
+            date=dt.date(2026, 5, 1),
+            user=User.objects.create_user("acca_paris"),
+        )
+        create_ligne(
+            sous_categorie=create_sous_categorie("d", "d"),
+            montant=-1,
+            date=dt.date(2026, 5, 1),
+            user=User.objects.get(username="acca_paris"),
+        )
+
+        response = client.get(url)
+
+        assert list(response.context["depenses"]["categories"]) == []
+        assert list(response.context["recettes"]["categories"]) == []

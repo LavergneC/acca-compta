@@ -7,6 +7,7 @@ from acca_compta.journal_comptable.models import Ligne
 from acca_compta.journal_comptable.tests.factories import create_categorie
 from acca_compta.journal_comptable.tests.factories import create_ligne
 from acca_compta.journal_comptable.tests.factories import create_sous_categorie
+from acca_compta.users.models import User
 
 pytestmark = pytest.mark.django_db
 
@@ -18,6 +19,7 @@ class TestCategorieManager:
         cat2 = create_categorie("Cat sans lignes")
         cat3 = create_categorie("Cat sans recette")
         cat4 = create_categorie("Cat avec des recette et des dépenses")
+        self.user = User.objects.create(username="acca_bordeaux")
 
         create_ligne(
             sous_categorie=create_sous_categorie(categorie=cat1, nom="d"),
@@ -39,12 +41,25 @@ class TestCategorieManager:
             montant=-10,
             date=dt.date(2026, 6, 1),
         )
+        create_ligne(
+            sous_categorie=create_sous_categorie(categorie=cat1, nom="d"),
+            montant=-10,
+            date=dt.date(2026, 5, 1),
+            user=User.objects.create(username="acca_paris"),
+        )
+        create_ligne(
+            sous_categorie=create_sous_categorie(categorie=cat3, nom="d"),
+            montant=10,
+            date=dt.date(2026, 5, 1),
+            user=User.objects.get(username="acca_paris"),
+        )
 
         return [cat1, cat2, cat3, cat4]
 
     def test_categories_with_recettes_properties(self, data: list[Categorie]):
         categories_with_recettes = Categorie.objects.categories_with_recettes(
             annee=2026,
+            user=self.user,
         )
 
         assert data[0] in categories_with_recettes
@@ -55,6 +70,7 @@ class TestCategorieManager:
     def test_categories_with_depenses_properties(self, data: list[Categorie]):
         categories_with_recettes = Categorie.objects.categories_with_depenses(
             annee=2026,
+            user=self.user,
         )
 
         assert data[0] not in categories_with_recettes
@@ -63,7 +79,10 @@ class TestCategorieManager:
         assert data[3] in categories_with_recettes
 
     def test_categories_avec_depenses_annotated(self, data: list[Categorie]):
-        result = Categorie.objects.categories_avec_depenses_annotated(annee=2026)
+        result = Categorie.objects.categories_avec_depenses_annotated(
+            annee=2026,
+            user=self.user,
+        )
         totals = {}
         for cat in result.order_by("pk"):
             totals[cat.pk] = cat.total
@@ -74,7 +93,10 @@ class TestCategorieManager:
         }
 
     def test_categories_avec_recettes_annotated(self, data: list[Categorie]):
-        result = Categorie.objects.categories_avec_recettes_annotated(annee=2026)
+        result = Categorie.objects.categories_avec_recettes_annotated(
+            annee=2026,
+            user=self.user,
+        )
         totals = {}
         for cat in result.order_by("pk"):
             totals[cat.pk] = cat.total
@@ -101,6 +123,7 @@ class TestCategorieManager:
             filtre.sous_categorie.categorie
             not in Categorie.objects.categories_avec_recettes_annotated(
                 annee=2026,
+                user=self.user,
             )
         )
 
@@ -121,6 +144,7 @@ class TestCategorieManager:
             filtre.sous_categorie.categorie
             not in Categorie.objects.categories_avec_depenses_annotated(
                 annee=2026,
+                user=self.user,
             )
         )
 

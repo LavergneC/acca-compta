@@ -7,6 +7,7 @@ from selenium.webdriver.common.by import By
 from acca_compta.functional_tests.base import FunctionalTest
 from acca_compta.journal_comptable.tests.factories import create_ligne
 from acca_compta.journal_comptable.tests.factories import create_sous_categorie
+from acca_compta.users.models import User
 
 
 def float_euro(value: float) -> str:
@@ -39,6 +40,16 @@ class AchatVentes(FunctionalTest):
             sous_categorie=self.sous_categorie_masque,
             date=dt.date(2026, 4, 29),
             montant=789,
+        )
+
+        other_user = User.objects.create_user(
+            username="Pierre",
+            password="testpassword",  # noqa: S106
+        )
+        self.ligne_autre_utilisateur = create_ligne(
+            sous_categorie=self.sous_categorie_livret_a,
+            montant=10000,
+            user=other_user,
         )
 
     def test_achats_ventes(self):
