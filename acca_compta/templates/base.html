@@ -61,11 +61,15 @@
           </button>
           {% include "toasts.html" %}
           <a class="navbar-brand d-block fs-4 ms-3 me-3 fw-bold text-dark mb-4"
-             title="{{ user.get_short_name|default:user.username }}"
+             title="ACCA-compta"
              href="{% url 'home' %}">
             ACCA
             <br />
-            <span class="d-block text-truncate">{{ user.get_short_name|default:user.username }}</span>
+            {% if request.user.is_authenticated %}
+              <span class="d-block text-truncate">{{ user.get_short_name|default:user.username }}</span>
+            {% else %}
+              <span class="d-block text-truncate">Comptabilité</span>
+            {% endif %}
           </a>
           <ul class="nav flex-column flex-grow-1">
             {% if request.user.is_authenticated and request.resolver_match.kwargs.annee %}
