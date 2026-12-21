@@ -248,10 +248,10 @@ class LignesDuJournal(FunctionalTest):
 
         # Il clique sur le bouton de suppression
         ligne2.find_element(By.ID, f"id_delete-button-{pk2}").click()
-        self.wait_for_click_element("modal_delete_button_1_id")
+        self.wait_for_alert_and_accept()
 
         # Un message de succès s'affiche
-        self.wait_for_message("Ligne comptable supprimée avec succès")
+        self.wait_for_message("Ligne supprimée avec succès")
 
         # La ligne est supprimée
         with pytest.raises(NoSuchElementException):

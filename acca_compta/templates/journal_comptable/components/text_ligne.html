@@ -4,5 +4,16 @@
   <td id="id_categorie_{{ ligne.pk }}">{{ ligne.sous_categorie }}</td>
   <td id="id_montant_{{ ligne.pk }}"
       class="text-end">{% if ligne.montant > 0 %}+{% endif %}{{ ligne.montant|floatformat:2 }} €</td>
-  <td></td>
+  <td>
+    {% csrf_token %}
+    <a id="id_delete-button-{{ ligne.pk }}"
+       class="btn btn-danger"
+       hx-post="{% url 'journal_comptable:supprimer_ligne' annee=request.resolver_match.kwargs.annee pk=ligne.pk %}"
+       hx-target="closest tr"
+       hx-swap="delete"
+       hx-include="closest tr"
+       hx-confirm="Voulez-vous vraiment supprimer cette ligne ?">
+      <i class="fa-solid fa-trash"></i>
+    </a>
+  </td>
 </tr>

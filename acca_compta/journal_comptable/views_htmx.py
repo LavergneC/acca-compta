@@ -90,3 +90,12 @@ def text_ligne(request, annee: int, pk: int) -> HttpResponse:
         template_name="journal_comptable/components/text_ligne.html",
         context={"ligne": Ligne.objects.get(pk=pk)},
     )
+
+
+@require_POST
+@require_htmx
+@login_required
+def supprimer_ligne(request, annee: int, pk: int) -> HttpResponse:
+    Ligne.objects.get(pk=pk).delete()
+    messages.success(request, "Ligne supprimée avec succès")
+    return HttpResponse(request)

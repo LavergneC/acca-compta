@@ -388,3 +388,62 @@ class TestTextLigne:
         assert "Super Banque" in response.content.decode("utf-8")
         assert "04/07/2024" in response.content.decode("utf-8")
         assert "-1" in response.content.decode("utf-8")
+
+
+class TestSuppressionDeLigne:
+    @pytest.fixture(autouse=True)
+    def login(self, client, request) -> None:
+        if "no_login" in request.keywords:
+            return
+        client.force_login(User.objects.create_user("acca_bordeaux"))
+
+    @pytest.fixture
+    def client(self):
+        return HtmxClient()
+
+    @pytest.fixture
+    def url(self) -> str:
+        self.ligne = create_ligne()
+        return reverse(
+            "journal_comptable:supprimer_ligne",
+            kwargs={"annee": 2026, "pk": self.ligne.pk},
+        )
+
+    @pytest.mark.no_login
+    def test_not_logged_user_cant_access(self, client, url: str):
+        response = client.htmx_post(url)
+
+        assert response.status_code == HTTPStatus.FOUND
+        assert "/accounts/login/" in response.url
+
+    def test_access_view_with_htmx_post(
+        self,
+        client: HtmxClient,
+        url: str,
+    ):
+        response = client.htmx_post(url)
+        assert response.status_code == HTTPStatus.OK
+
+    def test_cant_access_view_with_normal_post(self, client: HtmxClient, url: str):
+        response = client.post(url)
+        assert response.status_code == HTTPStatus.FORBIDDEN
+
+    def test_cant_get_with_htmx(self, client: HtmxClient, url: str):
+        response = client.htmx_get(url)
+        assert response.status_code == HTTPStatus.METHOD_NOT_ALLOWED
+
+    def test_supprime_la_ligne_avec_message(self, client: HtmxClient, url: str):
+        create_ligne()
+        create_ligne()
+        assert len(list(Ligne.objects.all())) == 3  # noqa: PLR2004
+        assert self.ligne in list(Ligne.objects.all())
+
+        response = client.htmx_post(url)
+
+        assert len(list(Ligne.objects.all())) == 2  # noqa: PLR2004
+        assert self.ligne not in list(Ligne.objects.all())
+
+        messages_sent = [
+            m.message for m in messages.get_messages(response.wsgi_request)
+        ]
+        assert messages_sent == ["Ligne supprimée avec succès"]
