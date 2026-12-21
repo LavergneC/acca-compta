@@ -44,7 +44,10 @@
         </div>
       </div>
       <p class="lead text-body-secondary mt-5">
-        Vous pouvez revenir à cette page à tout moment en cliquant sur "<b>ACCA Comptabilité</b>" dans le menu de gauche.
+        Vous pouvez revenir à cette page à tout moment en cliquant sur "<b>ACCA {{ user.get_short_name|default:user.username }}</b>" dans le menu de gauche.
+      </p>
+      <p class="lead text-body-secondary mt-5">
+        Pour voir la comptabilité d'une autre ACCA, cliquer sur "<b>Se déconnecter</b>"
       </p>
     {% else %}
       <div class="text-center py-5">
