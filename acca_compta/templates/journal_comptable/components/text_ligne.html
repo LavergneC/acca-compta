@@ -4,7 +4,7 @@
   <td id="id_categorie_{{ ligne.pk }}">{{ ligne.sous_categorie }}</td>
   <td id="id_montant_{{ ligne.pk }}"
       class="text-end">{% if ligne.montant > 0 %}+{% endif %}{{ ligne.montant|floatformat:2 }} €</td>
-  <td>
+  <td class="text-end">
     {% csrf_token %}
     <a id="id_delete-button-{{ ligne.pk }}"
        class="btn btn-danger"
